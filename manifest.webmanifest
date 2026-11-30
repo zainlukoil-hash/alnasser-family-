@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "منصة عائلة العبدالله",
-  "short_name": "العبدالله",
+  "name": "منصة العبدالله",
+  "short_name": "منصة العبدالله",
   "description": "شجرة العائلة وأنسابها · لأفراد عائلة العبدالله",
   "lang": "ar",
   "dir": "rtl",
@@ -17,19 +17,19 @@
   "theme_color": "#10182A",
   "icons": [
     {
-      "src": "icon-v6-192.png",
+      "src": "icon-v7-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-v6-512.png",
+      "src": "icon-v7-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "maskable-v6-512.png",
+      "src": "maskable-v7-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
