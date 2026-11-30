@@ -1,7 +1,7 @@
-/* Al-Nasser family platform · the page's worker · build 268
+/* Al-Abdullah family platform · the page's worker · build 269
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 268, CACHE = 'nsr-page';
+var B = 269, CACHE = 'nsr-page';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(self.clients.claim());
@@ -59,7 +59,7 @@ function pull(d, say) {
 }
 function check() {
   return fetch('latest.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-    if (j && j.b > B) return self.registration.showNotification('منصة عائلة الناصر', { body: 'نزل إصدار أحدث. افتح المنصة ليتحدّث تلقائياً.', tag: 'nsr-upd', icon: 'icon-192.png' });
+    if (j && j.b > B) return self.registration.showNotification('منصة عائلة العبدالله', { body: 'نزل إصدار أحدث. افتح المنصة ليتحدّث تلقائياً.', tag: 'nsr-upd', icon: 'icon-192.png' });
   }).catch(function () {});
 }
 self.addEventListener('periodicsync', function (e) { if (e.tag === 'afia-upd') e.waitUntil(check()); });
