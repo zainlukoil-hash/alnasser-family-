@@ -1,7 +1,7 @@
-/* Al-Abdullah family platform · the page's worker · build 291
+/* Al-Abdullah family platform · the page's worker · build 292
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 291, CACHE = 'nsr-page';
+var B = 292, CACHE = 'nsr-page';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(self.clients.claim());
@@ -37,16 +37,83 @@ self.addEventListener('message', function (e) {
   if (d.type === 'afia-ping') { say({ type: 'afia-pong', b: B }); return; }
   if (d.type === 'afia-refresh') e.waitUntil(pull(d, say));
 });
+/* build 292 · the update brings the picture/sound files that this device lacks together with the new page (before it says «ready»), so the restart is immediate.
+   Before, the page came first, the page restarted, and only then the lock page found out that some of its files were missing and held a second download screen.
+   The list of files is in latest.json («k», the same text the page carries in data-pk); the files are kept in the same place the lock page keeps them («nsr-media», same address, same size, checked by the same hash),
+   so the lock page finds them there and fetches nothing. Anything that goes wrong here is only skipped: the lock page then does its own download, as it always did. */
+var PKC = 'nsr-media';
+function pkSha8(bytes) {
+  return crypto.subtle.digest('SHA-256', bytes).then(function (d) {
+    var a = new Uint8Array(d), s = '', i;
+    for (i = 0; i < 4; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s;
+  });
+}
+function pkParse(s) {
+  return String(s || '').split(',').map(function (x) { var a = x.split(':'); return { n: a[0], z: +a[1], h: a[2] }; })
+    .filter(function (x) { return /^m\d+-[0-9a-f]+\.txt$/.test(x.n) && x.z > 0 && /^[0-9a-f]{8}$/.test(x.h || ''); });
+}
+function pkMissing(C, L) {
+  var out = [];
+  return L.reduce(function (p, x) {
+    return p.then(function () {
+      var url = new URL(x.n, self.registration.scope).href;
+      return C.match(url).then(function (r) { return r ? r.text() : null; }).catch(function () { return null; }).then(function (t) {
+        if (!(t != null && t.length === x.z)) out.push({ x: x, url: url });
+      });
+    });
+  }, Promise.resolve()).then(function () { return out; });
+}
+function pkFetch1(C, it, tick) {
+  var x = it.x, mine = 0;
+  return fetch(it.url, { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('http');
+    var rd = r.body && r.body.getReader ? r.body.getReader() : null, parts = [];
+    function fin(bytes) {
+      if (bytes.length !== x.z) throw new Error('size');
+      return pkSha8(bytes).then(function (h) {
+        if (h !== x.h) throw new Error('hash');
+        return C.put(it.url, new Response(new TextDecoder('utf-8').decode(bytes), { headers: { 'content-type': 'text/plain;charset=utf-8' } }));
+      });
+    }
+    if (!rd) return r.arrayBuffer().then(function (b) { tick(b.byteLength); return fin(new Uint8Array(b)); });
+    return (function pump() {
+      return rd.read().then(function (v) {
+        if (v.done) {
+          var all = new Uint8Array(mine), o = 0;
+          parts.forEach(function (b) { all.set(b, o); o += b.length; });
+          return fin(all);
+        }
+        parts.push(v.value); mine += v.value.length; tick(v.value.length);
+        return pump();
+      });
+    })();
+  });
+}
 function pull(d, say) {
-  return fetch('./index.html', { cache: 'reload' }).then(function (res) {
+  var pageGot = 0, chunkGot = 0, tot = d.size || 0, last = 0, C = null, todo = [];
+  function prog(force) {
+    var n = Date.now();
+    if (force || n - last > 200) { last = n; say({ type: 'afia-prog', got: pageGot + chunkGot, tot: tot }); }
+  }
+  /* 1. what does this device lack? (a small file; if anything is unclear nothing is brought here and the lock page does it) */
+  return fetch('latest.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (j) {
+    var L = (j && j.b === d.build && j.k) ? pkParse(j.k) : [];
+    if (!L.length || !self.caches || !self.crypto || !crypto.subtle) return;
+    return caches.open(PKC).then(function (c) { C = c; return pkMissing(c, L); }).then(function (m) {
+      todo = m; tot = (d.size || 0) + m.reduce(function (a, it) { return a + it.x.z; }, 0);
+    }).catch(function () { todo = []; C = null; });
+  }).then(function () {
+    /* 2. the new page */
+    return fetch('./index.html', { cache: 'reload' });
+  }).then(function (res) {
     if (!res || !res.ok) throw 'http ' + (res && res.status);
-    var rd = res.body && res.body.getReader ? res.body.getReader() : null, parts = [], got = 0, last = 0;
+    var rd = res.body && res.body.getReader ? res.body.getReader() : null, parts = [];
     if (!rd) return res.blob();
     return (function pump() {
       return rd.read().then(function (x) {
         if (x.done) return new Blob(parts, { type: 'text/html; charset=utf-8' });
-        parts.push(x.value); got += x.value.length;
-        var n = Date.now(); if (n - last > 200) { last = n; say({ type: 'afia-prog', got: got, tot: d.size || 0 }); }
+        parts.push(x.value); pageGot += x.value.length; prog(false);
         return pump();
       });
     })();
@@ -55,6 +122,14 @@ function pull(d, say) {
     return caches.open(CACHE).then(function (c) {
       return c.put('./index.html', new Response(blob, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
     });
+  }).then(function () {
+    /* 3. the files the new page needs and this device lacks (one by one; a failure here is only skipped) */
+    if (!C || !todo.length) return;
+    return todo.reduce(function (p, it) {
+      return p.then(function () {
+        return pkFetch1(C, it, function (n) { chunkGot += n; prog(false); }).catch(function () {});
+      });
+    }, Promise.resolve());
   }).then(function () { say({ type: 'afia-ready', b: d.build }); }, function (err) { say({ type: 'afia-fail', why: String((err && err.message) || err) }); });
 }
 function check() {
