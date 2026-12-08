@@ -895,7 +895,7 @@ function placeLabels(t) {
   l2.style.opacity = a2.toFixed(3); l2.style.transform = 'translateY(' + ((1 - a2) * 10).toFixed(1) + 'px)';
   $('cnt').style.opacity = (clamp((t - 40.2) / 1.5, 0, 1) * INK).toFixed(3);
   // chapter text in the player
-  var ch = L3('الفجر', 'Dawn', 'سپیده‌دم'); if (t >= 9.6) ch = genName(1); if (t >= 14.4) ch = genName(2); if (t >= 19.2) ch = genName(3); if (t >= 24) ch = genName(4); if (t >= 28.8) ch = WIDEN; if (t >= 38.4) ch = L3('الختام', 'Finale', 'پایان');
+  var ch = L3('الفجر', 'Dawn', 'سپیده‌دم'); if (t >= 9.6) ch = genName(1); if (t >= 14.4) ch = genName(2); if (t >= 19.2) ch = genName(3); if (t >= 24) ch = genName(4); if (t >= 28.8) ch = genName(5); if (t >= 31.2) ch = genName(6); if (t >= 33.6) ch = genName(7); if (t >= 36) ch = genName(8); if (t >= 38.4) ch = L3('الختام', 'Finale', 'پایان');
   if ($('gl').textContent !== ch) $('gl').textContent = ch;
   $('fl').style.width = (clamp(t / TOTAL, 0, 1) * 100).toFixed(2) + '%';
   var showBar = !(t > 38.0 && performance.now() - lastInteract > 3500); $('bar').classList.toggle('show', showBar);
@@ -1138,7 +1138,7 @@ var AU = {
 };
 
 /* ------------------------------------------------------------------ v3: motion graphics — every note is an event on the screen */
-var INK = 1, COMET_V = 1500, KICKV = 0, CHP_T = [9.6, 14.4, 19.2, 24, 28.8, 38.4], RIP = [];
+var INK = 1, COMET_V = 1500, KICKV = 0, CHP_T = [9.6, 14.4, 19.2, 24, 28.8, 31.2, 33.6, 36, 38.4], RIP = [];
 function rg(col, a) { return 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')'; }
 function easeOutExpo(x) { x = clamp(x, 0, 1); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); }
 function easeOutBack(x) { x = clamp(x, 0, 1); var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
@@ -1244,9 +1244,9 @@ function drawMG(t) {   // the screen-space layer: light wipes between generation
 var WIDEN = L3('الأجيال تتّسع', 'The generations widen', 'نسل‌ها گسترده می‌شوند');
 function peopleTxt(n) { if (LI === 1) return n === 1 ? '1 person' : n + ' people'; if (LI === 2) return toAr(n) + ' نفر'; return n === 1 ? 'فرد واحد' : n === 2 ? 'فردان' : n <= 10 ? toAr(n) + ' أفراد' : toAr(n) + ' فرداً'; }
 var GC = DATA.gc || {}, GCOUNT = function (g) { return GC[g] || 0; }, G5P = 0; Object.keys(GC).forEach(function (g) { if (+g >= 5) G5P += GC[g]; });
-var CARDS = [[9.6, toAr(1), genName(1), peopleTxt(GCOUNT(1))], [14.4, toAr(2), genName(2), peopleTxt(GCOUNT(2))], [19.2, toAr(3), genName(3), peopleTxt(GCOUNT(3))], [24, toAr(4), genName(4), peopleTxt(GCOUNT(4))], [28.8, toAr(5) + '+', WIDEN, peopleTxt(G5P)]].map(function (d) {
+var CARDS = [[9.6, toAr(1), genName(1), peopleTxt(GCOUNT(1))], [14.4, toAr(2), genName(2), peopleTxt(GCOUNT(2))], [19.2, toAr(3), genName(3), peopleTxt(GCOUNT(3))], [24, toAr(4), genName(4), peopleTxt(GCOUNT(4))]].concat([5, 6, 7, 8].map(function (g, i) { var n = GCOUNT(g), more = false; if (g === 8) Object.keys(GC).forEach(function (k) { if (+k > 8) { n += GC[k]; more = true; } }); return n > 0 ? [28.8 + 2.4 * i, toAr(g) + (more ? '+' : ''), genName(g), peopleTxt(n), .8] : null; }).filter(Boolean)).map(function (d) {
   var el = document.createElement('div'); el.className = 'cd'; el.innerHTML = '<i class="cl"></i><b class="cn">' + d[1] + '</b><span class="cw"><u>' + d[2] + '</u></span><em>' + d[3] + '</em>'; el.style.display = 'none'; document.body.appendChild(el);
-  return { t: d[0], el: el, ln: el.children[0], cn: el.children[1], cw: el.children[2].firstChild, em: el.children[3], on: false };
+  return { t: d[0], el: el, ln: el.children[0], cn: el.children[1], cw: el.children[2].firstChild, em: el.children[3], on: false, k: d[4] || 1 };
 });
 var NAMED_BORN = [[0, ROOT_T], [1, 14.4], [2, 19.2], [60, 20.4], [62, 21.6], [68, 22.8]];
 function tallyAt(t) { var n = 0; NAMED_BORN.forEach(function (b) { if (t >= b[1]) n++; }); for (var i = 0; i < PTS.length; i++) if (PTS[i].tin <= t) n++; return n; }
@@ -1266,7 +1266,7 @@ function placeMG(t, free) {
   $('title').style.opacity = (t > 5.1 && t < 9 ? 1 : 0);
   // chapter cards
   CARDS.forEach(function (cd) {
-    var a = t - cd.t, el = cd.el; if (a < 0 || a > 3.0) { if (cd.on) { el.style.display = 'none'; cd.on = false; } return; }
+    var a = (t - cd.t) / cd.k, el = cd.el; if (a < 0 || a > 3.0) { if (cd.on) { el.style.display = 'none'; cd.on = false; } return; }
     if (!cd.on) { el.style.display = 'block'; cd.on = true; }
     var out = clamp((a - 2.35) / .65, 0, 1), eo = easeOutExpo(a / .5);
     cd.ln.style.transform = 'scaleX(' + eo.toFixed(3) + ')';
@@ -1390,7 +1390,7 @@ function drawSigil() {
 }
 $('start').insertAdjacentHTML('afterbegin', drawSigil());
 setPP(false);
-var CHP = [[9.6, genName(1)], [14.4, genName(2)], [19.2, genName(3)], [24, genName(4)], [28.8, WIDEN], [38.4, L3('الختام', 'Finale', 'پایان')]];
+var CHP = [[9.6, genName(1)], [14.4, genName(2)], [19.2, genName(3)], [24, genName(4)], [28.8, genName(5)], [31.2, genName(6)], [33.6, genName(7)], [36, genName(8)], [38.4, L3('الختام', 'Finale', 'پایان')]];
 CHP.forEach(function (c) { var d = document.createElement('i'); d.className = 'tk'; d.style.right = (c[0] / TOTAL * 100) + '%'; $('trk').appendChild(d); });
 var goBtn = $('go'), BEGIN = L3('ابدأ الرحلة', 'Begin the journey', 'آغاز سفر');
 function readyState() {
