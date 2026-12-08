@@ -9,6 +9,8 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || r.mode !== 'navigate') return;
+  /* the «symphony» prototype page lives beside the family page and is its own page: leave its opening to the network, never answer it with the kept family page */
+  if (r.url.indexOf(self.registration.scope) === 0 && /^symphony(\/|\?|#|$)/.test(r.url.slice(self.registration.scope.length))) return;
   /* build 209: the page is opened FROM THE PHONE whenever a copy is kept, at once, with no question asked of the network. Before, every opening asked the network first (a 15 MB page, on a weak
      connection a long black wait and a download of its own each time). A newer build is brought by the page's own update (it checks «latest.json», takes the new page through this worker with a
      progress bar, and restarts itself), so nothing is hidden by the kept copy.
