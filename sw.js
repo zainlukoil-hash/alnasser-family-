@@ -1,15 +1,31 @@
-/* Al-Abdullah family platform · the page's worker · build 317
+/* Al-Abdullah family platform · the page's worker · build 318
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 317, CACHE = 'nsr-page';
+var B = 318, CACHE = 'nsr-page';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(self.clients.claim());
 });
 self.addEventListener('fetch', function (e) {
   var r = e.request;
+  /* build 318 · the journey's page («symphony/index.html?v=…», a big file that holds no names): kept on the device the first time it is opened, then opened from there at once (offline too).
+     A new version has a new «?v=», and the copies of older versions are dropped. */
+  if (r.method === 'GET' && r.url.indexOf(self.registration.scope + 'symphony/index.html') === 0) {
+    e.respondWith(caches.open('nsr-sym').then(function (c) {
+      return c.match(r.url).then(function (hit) {
+        if (hit) return hit;
+        return fetch(r).then(function (res) {
+          if (!(res && res.ok && res.type === 'basic')) return res;
+          var cp = res.clone();
+          return c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.url !== r.url; }).map(function (k) { return c.delete(k); })); })
+            .then(function () { return c.put(r.url, cp); }).catch(function () {}).then(function () { return res; });
+        });
+      });
+    }));
+    return;
+  }
   if (r.method !== 'GET' || r.mode !== 'navigate') return;
-  /* the «symphony» prototype page lives beside the family page and is its own page: leave its opening to the network, never answer it with the kept family page */
+  /* build 318 · the journey is opened inside the page, never as an address of its own: should anyone open «symphony/» directly, the network answers it (not the kept family page) */
   if (r.url.indexOf(self.registration.scope) === 0 && /^symphony(\/|\?|#|$)/.test(r.url.slice(self.registration.scope.length))) return;
   /* build 209: the page is opened FROM THE PHONE whenever a copy is kept, at once, with no question asked of the network. Before, every opening asked the network first (a 15 MB page, on a weak
      connection a long black wait and a download of its own each time). A newer build is brought by the page's own update (it checks «latest.json», takes the new page through this worker with a
