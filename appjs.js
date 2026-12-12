@@ -5,7 +5,7 @@ try{if(/^https?:$/.test(location.protocol)){['requestFullscreen','webkitRequestF
 (function(){
 'use strict';
 /* the drawing is cropped to the tree itself (no ornamental frame): CX0,CY0 .. CX0+CW,CY0+CH */
-var CX0=-161,CY0=-205,CW=1822,CH=1910,CYD=-205,CHD=1910,WD=false,MAXZ=140,MINFS=0.55,NS='http://www.w3.org/2000/svg';
+var CX0=44,CY0=0,CW=1412,CH=1500,CYD=0,CHD=1500,WD=false,MAXZ=140,MINFS=0.55,NS='http://www.w3.org/2000/svg';
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 var ROOT=document.documentElement;
@@ -405,7 +405,7 @@ function indexGroups(){
   $$('g.p',svg).forEach(function(g){var i=+g.getAttribute('data-i');G[i]=g;g._c=g.getAttribute('class');g._v=true;g._t=true;FS[i]=3.95*(D[i].s||1)});
   try{gbLater()}catch(e){}
 }
-function wideCrop(fw,h0){WD=h0>0&&B.w/B.h>=1.3&&(fw/CW)>(h0/CHD);CY0=WD?-205:CYD;CH=WD?1910:CHD}
+function wideCrop(fw,h0){WD=h0>0&&B.w/B.h>=1.3&&(fw/CW)>(h0/CHD);CY0=WD?0:CYD;CH=WD?1500:CHD}
 function computeFit(){
   var fr=freeRect(false),fw=fr.r-fr.l;wideCrop(fw,B.h);if(WD){fr.t=0;fr.b=B.h}var fh=fr.b-fr.t,s=Math.min(fw/CW,fh/CH)*0.995;
   fit.w=B.w/s;fit.h=fit.w*B.h/B.w;
@@ -4786,7 +4786,7 @@ function openStats(){
 }
 
 /* ---------------- the branch names around the rim: one size, one direction, tap one to light its branch ---------------- */
-var RIMC={x:750,y:750},RIM0=895,RIMF=15.2,RIMMAXW=146;
+var RIMC={x:750,y:750},RIM0=692,RIMF=15.2,RIMMAXW=146;
 var RIMPAL=[['#33595B', '#67BEAF'], ['#374B68', '#77A3DB'], ['#464468', '#A393DB'], ['#5C3D56', '#D883AD'], ['#5E4739', '#DA9664'], ['#625938', '#D2B55C'], ['#385C4C', '#70C487'], ['#5C3C44', '#DC8481']];
 var RIM=[];
 function brAngle(b){
@@ -6623,10 +6623,10 @@ var SPIN={a:0,w:0,wT:0,lv:0,on:false,go:false,settling:false,raf:0,t:0,own:false
 var SPIN_SPEED=[0,40,90,165,270,420,620];
 var SPIN_C={x:750,y:750};
 function emHit(p){
-  var dx=p.x-750,dy=p.y-1447.4;
+  var dx=p.x-750,dy=p.y-1270;
   if(dx*dx+dy*dy<=68*68)return 'star';
-  if(p.x>=598&&p.x<=902&&p.y>=1604.4&&p.y<=1646.4)return 'credit';
-  if(p.x>=565&&p.x<=935&&p.y>=1539.4&&p.y<=1651.4)return 'title';
+  if(p.x>=598&&p.x<=902&&p.y>=1427&&p.y<=1469)return 'credit';
+  if(p.x>=565&&p.x<=935&&p.y>=1362&&p.y<=1474)return 'title';
   return '';
 }
 function emblemTap(lx,ly){
@@ -6674,7 +6674,7 @@ function ringMake(){
   for(var i=0;i<6;i++){
     var a0=-Math.PI/2+i*Math.PI/3+.09,a1=a0+Math.PI/3-.18,R=64,
         p=document.createElementNS('http://www.w3.org/2000/svg','path');
-    p.setAttribute('d','M'+(750+R*Math.cos(a0)).toFixed(2)+' '+(1447.4+R*Math.sin(a0)).toFixed(2)+'A'+R+' '+R+' 0 0 1 '+(750+R*Math.cos(a1)).toFixed(2)+' '+(1447.4+R*Math.sin(a1)).toFixed(2));
+    p.setAttribute('d','M'+(750+R*Math.cos(a0)).toFixed(2)+' '+(1270+R*Math.sin(a0)).toFixed(2)+'A'+R+' '+R+' 0 0 1 '+(750+R*Math.cos(a1)).toFixed(2)+' '+(1270+R*Math.sin(a1)).toFixed(2));
     p.setAttribute('class','em-s-gl');p.setAttribute('fill','none');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linecap','round');p.setAttribute('opacity','0');
     g.appendChild(p);
   }
@@ -27618,7 +27618,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:348,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:349,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
@@ -30068,12 +30068,12 @@ window.__rx={geom:function(){return rimxGeom()},burst:rimxBurst,lit:rimxLit,X:RI
    whole tree, so the whole half circle is seen); the star keeps its own tap (it turns the tree) and the credit plaque under the ribbon keeps the author's page.
    ===================================================================== */
 var EMX={tm:0,t:0};
-var EMXC=[750,1447.4],EMRD=56,EMRB=[585,1539.4,915,1629.4],EMCL=1000;
+var EMXC=[750,1270],EMRD=56,EMRB=[585,1362,915,1452],EMCL=1000;
 function emxGo(){
   var old=document.getElementById('emfx');if(old)old.remove();
   clearTimeout(EMX.tm);EMX.t=Date.now();
   try{buzz(12)}catch(e){}
-  var C=RIMC,R=892,a0=-160*Math.PI/180,a1=160*Math.PI/180,
+  var C=RIMC,R=689,a0=-160*Math.PI/180,a1=160*Math.PI/180,
       P=function(a,r,cx,cy){return (cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1)},
       arc='M'+P(a0,R,C.x,C.y)+'A'+R+' '+R+' 0 1 1 '+P(a1,R,C.x,C.y),
       s='<defs><radialGradient id="emxG" gradientUnits="userSpaceOnUse" cx="'+EMXC[0]+'" cy="'+EMXC[1]+'" r="780"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".85"/><stop offset=".4" stop-color="#FFC93C" stop-opacity=".3"/><stop offset="1" stop-color="#FFC93C" stop-opacity="0"/></radialGradient>'
@@ -35546,7 +35546,7 @@ function bbT(fn,ms){var t=setTimeout(fn,ms);BB.tm.push(t);return t}
 function bbMat(e){try{var l=e.transform.baseVal;return l&&l.numberOfItems?l.consolidate().matrix:null}catch(x){return null}}
 function bbCss(m){return m?'matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].map(function(v){return +v.toFixed(5)}).join(',')+')':'matrix(1,0,0,1,0,0)'}
 function bbRnd(seed){var x=Math.sin(seed*12.9898+78.233)*43758.5453;return x-Math.floor(x)}
-function bbStar(){return {x:750,y:1447.4}}
+function bbStar(){return {x:750,y:1270}}
 function bbMsg(a,e,f){try{toast(T(a,e,f))}catch(x){}}
 /* the tree must be in full view before the effect starts: wait for the camera */
 function bbWhenStill(fn,n){
@@ -35710,7 +35710,7 @@ function bbStep3(){
   /* the night: a dark veil behind the branches, with a hole round the star so it stays bright */
   if(!BB.veil){
     var v=svgEl('g',{id:'bbveil','pointer-events':'none'});
-    v.innerHTML='<defs><mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="750" cy="1447.4" r="80" fill="#000"/><rect x="579" y="1533.4" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
+    v.innerHTML='<defs><mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="750" cy="1270" r="80" fill="#000"/><rect x="579" y="1356" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
       +'<rect x="-4000" y="-4000" width="9834" height="9223" fill="#0C1A2A" mask="url(#bbvm)"/>';
     svg.insertBefore(v,fan);BB.veil=v;
     try{BB.ga.push(v.animate([{opacity:0},{opacity:.62}],{duration:slow?1:1000,fill:'forwards'}))}catch(e){}
@@ -35950,7 +35950,7 @@ bbMsg=function(a,e,f){
 };
 /* ---------------- 4 · the circle opens around the centre and closes again ---------------- */
 function bbOpenCircle(){
-  var C=SPIN_C,slow=bbRM(),g=svgEl('g',{id:'bbrw','pointer-events':'none'}),R=891;
+  var C=SPIN_C,slow=bbRM(),g=svgEl('g',{id:'bbrw','pointer-events':'none'}),R=688;
   g.innerHTML='<circle cx="'+C.x+'" cy="'+C.y+'" r="'+R+'" fill="none" stroke="#FFD66B" stroke-width="5" vector-effect="non-scaling-stroke" class="bbw0"/>'
     +'<circle cx="'+C.x+'" cy="'+C.y+'" r="'+R+'" fill="none" stroke="#FFF3C4" stroke-width="2.5" vector-effect="non-scaling-stroke" class="bbw1"/>'
     +'<circle cx="'+C.x+'" cy="'+C.y+'" r="'+R+'" fill="url(#bbG)" class="bbw2"/>';
@@ -36018,7 +36018,7 @@ function bbMakeVeil(){
   var fan=$('#fan',svg);if(!fan)return null;
   var v=svgEl('g',{id:'bbveil','pointer-events':'none'});
   v.innerHTML='<defs><radialGradient id="bbvg" gradientUnits="userSpaceOnUse" cx="750" cy="750" r="1600"><stop offset="0" stop-color="#1D3955"/><stop offset=".5" stop-color="#0E1D2E"/><stop offset="1" stop-color="#050B14"/></radialGradient>'
-    +'<mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="750" cy="1447.4" r="80" fill="#000"/><rect x="579" y="1533.4" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
+    +'<mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="750" cy="1270" r="80" fill="#000"/><rect x="579" y="1356" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
     +'<rect x="-4000" y="-4000" width="9834" height="9223" fill="url(#bbvg)" mask="url(#bbvm)"/>';
   v.style.opacity='0';
   svg.insertBefore(v,fan);BB.veil=v;
@@ -36111,7 +36111,7 @@ function bbArcD(a1,a2,R){
 }
 function bbPulse(g,slow){
   try{if(!slow&&typeof tmPulse==='function')tmPulse()}catch(x){}
-  var C=SPIN_C,c=svgEl('circle',{cx:C.x,cy:C.y,r:891,fill:'none',stroke:'#FFD66B','stroke-width':'4','vector-effect':'non-scaling-stroke','pointer-events':'none'});
+  var C=SPIN_C,c=svgEl('circle',{cx:C.x,cy:C.y,r:688,fill:'none',stroke:'#FFD66B','stroke-width':'4','vector-effect':'non-scaling-stroke','pointer-events':'none'});
   g.appendChild(c);c.style.transformOrigin=C.x+'px '+C.y+'px';
   try{
     var a=c.animate([{transform:'scale(.05)',opacity:.85},{transform:'scale(1.1)',opacity:0}],{duration:slow?300:2200,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'});
@@ -36184,7 +36184,7 @@ bbFinishParts=function(){
    476 shapes, always shrinking the larger of two neighbours first so that sisters end up near each other in size, and keeping a clear sliver (a little wider than the outline)
    between any two. It holds the fraction of the chosen size each shape may use (0 = all of it). At «عادي» nothing changes. Nothing is computed while the tree runs.
    ===================================================================== */
-var LKT={"2":{},"3":{"0":0.86,"5":0.86,"6":0.86,"7":0.86,"8":0.86,"10":0.86,"11":0.86,"12":0.86,"13":0.86,"15":0.86,"16":0.86,"19":0.93,"34":0.86,"35":0.86,"37":0.93,"38":0.755,"40":0.825,"41":0.86,"42":0.825,"44":0.895,"47":0.965,"50":0.86,"53":0.86,"54":0.86,"56":0.79,"57":0.86,"58":0.86,"61":0.86,"66":0.93,"73":0.965,"82":0.86,"83":0.86,"86":0.79,"87":0.895,"88":0.895,"89":0.86,"90":0.86,"91":0.895,"92":0.965,"94":0.895,"95":0.755,"100":0.895,"101":0.755,"104":0.79,"105":0.86,"106":0.86,"107":0.86,"109":0.86,"110":0.86,"111":0.86,"112":0.93,"114":0.86,"115":0.86,"118":0.895,"119":0.755,"120":0.86,"123":0.86,"124":0.86,"125":0.86,"127":0.965,"135":0.79,"136":0.825,"137":0.86,"138":0.86,"139":0.86,"144":0.86,"145":0.72,"146":0.93,"147":0.86,"149":0.86,"152":0.895,"153":0.86,"155":0.86,"156":0.755,"157":0.895,"158":0.86,"159":0.86,"161":0.825,"162":0.86,"163":0.86,"170":0.86,"171":0.86,"172":0.93,"173":0.86,"174":0.86,"175":0.86,"181":0.86,"182":0.86,"183":0.86,"185":0.86,"186":0.86,"187":0.93,"188":0.895,"189":0.755,"190":0.86,"191":0.86,"192":0.86}};
+var LKT={};
 /* build 151 · real recordings for the calm cinematic tree music. Piano: Salamander Grand Piano (Alexander Holm, Creative Commons Attribution 3.0, as shipped with Tone.js). Strings: VSCO 2 Community Edition (Versilian Studios, CC0), sustained-vibrato sections of cello, viola and violin. Cut, levelled and re-encoded small, keyed by the MIDI note each one sounds. */
 var TMSD={"p":{"33":(""+BLB(297)),"45":(""+BLB(298)),"57":(""+BLB(299)),"69":(""+BLB(300)),"81":(""+BLB(301)),"36":(""+BLB(302)),"48":(""+BLB(303)),"60":(""+BLB(304)),"72":(""+BLB(305)),"84":(""+BLB(306)),"39":(""+BLB(307)),"51":(""+BLB(308)),"63":(""+BLB(309)),"75":(""+BLB(310)),"87":(""+BLB(311)),"42":(""+BLB(312)),"54":(""+BLB(313)),"66":(""+BLB(314)),"78":(""+BLB(315)),"90":(""+BLB(316))},"c":{"36":(""+BLB(317)),"40":(""+BLB(318)),"43":(""+BLB(319)),"47":(""+BLB(320)),"50":(""+BLB(321)),"53":(""+BLB(322)),"57":(""+BLB(323)),"60":(""+BLB(324)),"64":(""+BLB(325)),"67":(""+BLB(326)),"71":(""+BLB(327)),"74":(""+BLB(328)),"77":(""+BLB(329))},"a":{"48":(""+BLB(330)),"52":(""+BLB(331)),"55":(""+BLB(332)),"59":(""+BLB(333)),"62":(""+BLB(334)),"65":(""+BLB(335)),"72":(""+BLB(336)),"83":(""+BLB(337))},"v":{"55":(""+BLB(338)),"59":(""+BLB(339)),"62":(""+BLB(340)),"66":(""+BLB(341)),"69":(""+BLB(342)),"72":(""+BLB(343)),"83":(""+BLB(344))}};
 /* =====================================================================
