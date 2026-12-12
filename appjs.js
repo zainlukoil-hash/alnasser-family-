@@ -3057,7 +3057,7 @@ function dxDate(s){return LANG==='ar'?String(s).replace(/\b(Jan|Feb|Mar|Apr|May|
 function yearsText(p){
   var b=dxDate((p.b||'').replace(/\s{2,}/g,'  – ')),x=dxDate(p.x||''),am=String(p.t||'').match(/\(\s*(\d+)\s*\)/),ag=am?'  ·  '+T('العمر عند الوفاة: ','Age at death: ','سن هنگام درگذشت: ')+nz(am[1])+' '+T('سنة','years','سال'):'';
   if(b&&x)return T('الميلاد: ','Born: ')+b+'  ·  '+T('الوفاة: ','Died: ')+x+ag;
-  if(b)return T('السنوات: ','Years: ')+b;
+  if(b){var _by=birthYear(p);if(_by&&!p.d){var _age=new Date().getFullYear()-_by;return T('الميلاد: ','Born: ','تولد: ')+b+'  ·  '+T('العمر: ','Age: ','سن: ')+nz(_age)+' '+T('سنة','years','سال')}return T('السنوات: ','Years: ','سال‌ها: ')+b}
   if(x)return T('الوفاة: ','Died: ')+x+ag;
   return '';
 }
@@ -27618,7 +27618,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:349,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:350,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
