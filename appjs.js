@@ -17268,7 +17268,22 @@ document.addEventListener('click',function(e){
   var i=+$('#lstB').getAttribute('data-bio-id'),a=b.getAttribute('data-bio');
   if(a==='card'){closeAll();setTimeout(function(){openPerson(i,true)},30)}
   else if(a==='file'){pfOpen(i,true)}
-  else if(a==='copy'){copyText(bioText(i)).then(function(){toast(T('نُسخت السيرة','Copied','کپی شد'))},function(){toast(T('تعذّر النسخ','Could not copy','کپی ممکن نشد'))})}
+  else if(a==='pdf'||a==='pdfAll'){
+  var _all=a==='pdfAll';
+  var _ids=_all?D.reduce(function(a,p,i){if(typeof bioHas==='function'&&bioHas(i))a.push(i);return a},[]):[RD.bio];
+  var _w=window.open('','_blank');
+  if(!_w){alert(T('أتح النوافذ المنبثقة','Allow pop-ups','پنجره بازشو را مجاز کنید'));return}
+  var _h='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>'+(_all?T('سِيَر أفراد عائلة العبدالله','Biographies of Al-Abdullah Family'):bioName(RD.bio))+'</title><style>@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap");*{margin:0;padding:0;box-sizing:border-box}body{font-family:"Amiri",serif;direction:rtl;color:#1A2730;background:#FCFAF5;padding:20mm 18mm;line-height:1.82;font-size:14.5pt}h2{font-size:26pt;margin-bottom:8px;color:#1A2730}h4{font-size:16pt;color:#8B6914;margin:14px 0 6px}p{margin-bottom:7pt;text-align:justify}.bio-sep{page-break-before:always}.sig{border-top:1px solid #D4C5A0;padding-top:8px;margin-top:14px;font-style:italic;color:#4B3621;font-size:13pt}img{max-width:36mm;max-height:46mm;float:right;margin:0 0 10px 14px;border-radius:2px}@media print{body{padding:0}}</style></head><body>';
+  _ids.forEach(function(bi,idx){
+    if(idx>0)_h+='<div class="bio-sep"></div>';
+    _h+=bioHTML(bi);
+    _h+='<div class="sig">م. زين الربيعي</div>';
+  });
+  _h+='<script>window.onload=function(){window.print()}<\/script></body></html>';
+  _w.document.write(_h);_w.document.close();
+  return;
+}
+if(a==='copy'){copyText(bioText(i)).then(function(){toast(T('نُسخت السيرة','Copied','کپی شد'))},function(){toast(T('تعذّر النسخ','Could not copy','کپی ممکن نشد'))})}
 });
 /* =====================================================================
    v18.2: "The family through time", made clear.
@@ -19521,7 +19536,7 @@ function rdOpen(m,id){
   var lb=$('#lstB');
   if(id)lb.setAttribute('data-bio-id',id);else lb.removeAttribute('data-bio-id');
   var acts='';
-  if(m.kind==='bio')acts='<div class="acts"><button class="btn" type="button" data-bio="card"><svg><use href="#i-target"/></svg>'+T('على الشجرة','On the tree','روی شجره')+'</button><button class="btn" type="button" data-bio="file"><svg><use href="#i-me"/></svg>'+T('ملف الفرد','Person file','پروندهٔ فرد')+'</button><button class="btn" type="button" data-bio="copy"><svg><use href="#i-copy"/></svg>'+T('نسخ السيرة','Copy','کپی')+'</button></div>';
+  if(m.kind==='bio')acts='<div class="acts"><button class="btn" type="button" data-bio="card"><svg><use href="#i-target"/></svg>'+T('على الشجرة','On the tree','روی شجره')+'</button><button class="btn" type="button" data-bio="file"><svg><use href="#i-me"/></svg>'+T('ملف الفرد','Person file','پروندهٔ فرد')+'</button><button class="btn" type="button" data-bio="copy"><svg><use href="#i-copy"/></svg>'+T('نسخ السيرة','Copy','کپی')+'</button><button class="btn" type="button" data-bio="pdf"><svg><use href="#i-print"/></svg>'+T('تحميل PDF','Download PDF','دانلود PDF')+'</button><button class="btn" type="button" data-bio="pdfAll"><svg><use href="#i-print"/></svg>'+T('كتاب السير (PDF)','All bios (PDF)','کتاب زندگی‌نامه (PDF)')+'</button></div>';
   else if(m.kind==='lq')acts='<div class="acts"><button class="btn pri" type="button" data-rdx="slides"><svg><use href="#i-story"/></svg>'+T('عرض تقديمي','Presentation','نمایش اسلایدی')+'</button><button class="btn" type="button" data-lq="copy"><svg><use href="#i-copy"/></svg>'+T('نسخ النص','Copy the text','کپی متن')+'</button></div>';
   else acts='<div class="acts"><button class="btn" type="button" data-mg="copy"><svg><use href="#i-copy"/></svg>'+T('نسخ النص','Copy the text','کپی متن')+'</button><button class="btn" type="button" data-mg="geo"><svg><use href="#i-pin"/></svg>'+T('عوائل البحرين في البصرة','Bahraini families in Basra','خانواده‌های بحرینی در بصره')+'</button></div>';
   lb.innerHTML='<div class="rdwrap">'+rdRender(m)+acts+'</div>';
@@ -27618,7 +27633,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:354,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:355,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
