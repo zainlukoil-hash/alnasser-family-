@@ -27618,7 +27618,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:352,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:353,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
