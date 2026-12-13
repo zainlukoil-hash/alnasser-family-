@@ -10823,7 +10823,7 @@ window.__nsrLD=(function(){
     var lastF=0;window.__nsrDL=function(f){try{if(fin||!ctl||!(f>lastF))return;lastF=f;ev=now();if(f===1||!window.__nsrLog.length||window.__nsrLog.length<400)window.__nsrLog.push(['dl',Math.round(ev),Math.round(f*100)]);ctl.set(0.06+0.56*f,'dl')}catch(x){}};
     try{if(window.BroadcastChannel&&ctl){window.__nsrBc=new BroadcastChannel('nsr-load');window.__nsrBc.onmessage=function(e){try{var d=e.data;if(d&&d.t==='load'&&d.n>0)window.__nsrDL(Math.min(1,d.got/d.n))}catch(x){}}}}catch(e){}
     /* Build 387 · while a big block is still arriving, what the browser has already read of it is the progress: the text grows inside its script element as the bytes come */
-    var PL={ap:['appjs',4305056,0.25,0.4],af:['afblobs',27994177,0.4,0.62]},plT=0;
+    var PL={ap:['appjs',4305960,0.25,0.4],af:['afblobs',27994177,0.4,0.62]},plT=0;
     function plStop(){if(plT){clearInterval(plT);plT=0}}
     function plStart(id){
       var c=PL[id],last=0;plStop();
@@ -10889,7 +10889,7 @@ window.__nsrLD=(function(){
       },2000);
     }
   }catch(e){}
-})();</script><script>(function(){var B=388;
+})();</script><script>(function(){var B=389;
 function runApp(){try{var s=document.getElementById("appjs"),n=document.createElement("script");n.text=s.textContent;document.head.appendChild(n)}catch(e){try{console.error(e)}catch(x){}}}
 window.__nsrRun=runApp;   /* Build 387: the gate that came early starts the app again through this */
 window.__otaStart=function(E){   /* E: the early look (see the end of this script): it only starts a staged build; with nothing staged it does nothing and the normal start goes on */
@@ -41711,7 +41711,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:388,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:389,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
@@ -45105,7 +45105,8 @@ function khHome(){
   var now=khRoundNow(),gs=khGrpSummary(now);
   var h='<section class="khhero"><div class="khay" lang="ar">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</div><p>'+T('نجتمع على كتاب الله، ونُهدي ثوابه إلى أرواح موتانا.','We gather around the Book of Allah and dedicate its reward to the souls of our departed.','دور کتاب خدا جمع می‌شویم و ثواب آن را به ارواح درگذشتگان هدیه می‌کنیم.')+'</p></section>';
   h+='<button type="button" class="khcard khc1" data-kh="go|grp|"><span class="kh-r">'+khRing(gs.pct,64,gs.has?nz(gs.pct)+'%':'—')+'</span><span class="kh-t"><b>'+T('ختمة العبدالله — نقرأ معاً','Al-Abdullah khatma — we read together','ختم العبدالله — با هم می‌خوانیم')+'</b><em>'+esc(khRoundName(now))+'</em><small>'+esc(gs.line)+'</small></span><i class="kh-ch" aria-hidden="true"></i></button>';
-  h+=khMyCard();
+  h+=khMyCard();   /* Build 389: the free way to read, where people look for it */
+  h+='<button type="button" class="khcard khc2" data-kh="go|mynew|free"><span class="kh-r">'+khRing(0,64,'∞','kh2')+'</span><span class="kh-t"><b>'+T('القراءة الحرة — اقرأ متى شئت','Free reading — read whenever you like','خواندن آزاد — هر وقت خواستید')+'</b><em>'+T('بلا موعد ولا ورد يومي','No deadline and no daily wird','بدون مهلت و بدون ورد روزانه')+'</em><small>'+T('تعلّم الأجزاء الثلاثين بنفسك، وأنت من يقرّر متى.','Tick off the thirty juz yourself, and you decide when.','سی جزء را خودتان علامت می‌زنید و شما تصمیم می‌گیرید که چه وقت.')+'</small></span><i class="kh-ch" aria-hidden="true"></i></button>';
   if(typeof admOn==='function'&&admOn())h+='<button type="button" class="khadm" data-kh="adm|">'+'<svg><use href="#i-shield"/></svg><span>'+T('لوحة إدارة الختمات','Khatma administration','مدیریت ختم‌ها')+'</span></button>';
   khBody(h);
 }
@@ -46515,7 +46516,7 @@ function khPlSumDraw(){
   var b=$('#kpSum'),g=$('#kpGo');if(!b)return;
   var o=khPlDraftInfo(),h='',ok=true;
   if(!o.u.length){h='<p class="kpwarn">'+T('اختر جزءاً واحداً على الأقل.','Choose at least one juz.','دست‌کم یک جزء انتخاب کنید.')+'</p>';ok=false}
-  else if(o.free)h='<p><b>'+T('ختمة حرّة','A free khatma','ختم آزاد')+'</b><br>'+T('تعلّم الأجزاء الثلاثين بنفسك متى شئت، بلا ورد يومي ولا موعد.','Tick off the thirty juz yourself whenever you like, with no daily wird and no deadline.','سی جزء را هر وقت خواستید خودتان علامت بزنید؛ بدون ورد روزانه و مهلت.')+'</p>';
+  else if(o.free)h='<p><b>'+T('القراءة الحرة','Free reading','خواندن آزاد')+'</b><br>'+T('تعلّم الأجزاء الثلاثين بنفسك متى شئت، بلا ورد يومي ولا موعد.','Tick off the thirty juz yourself whenever you like, with no daily wird and no deadline.','سی جزء را هر وقت خواستید خودتان علامت بزنید؛ بدون ورد روزانه و مهلت.')+'</p>';
   else if(o.err==='date'){h='<p class="kpwarn">'+T('اختر تاريخ انتهاء بعد يوم البدء.','Choose an end date after the start.','تاریخ پایانی پس از روز آغاز انتخاب کنید.')+'</p>';ok=false}
   else if(o.err==='rest'){h='<p class="kpwarn">'+T('كل أيام المدة أيام راحة. أزل بعضها.','Every day of the period is a rest day. Remove some.','همهٔ روزهای مدت استراحت است. برخی را بردارید.')+'</p>';ok=false}
   else{
@@ -46608,6 +46609,7 @@ function khMyNew(arg){
   var a=arg==null?'fresh':String(arg);
   if(a==='fresh'){khPlReset();KHN.sel=[];KHN.ti='';KHN.fresh=0}
   else if(a==='keep'){khPlReset();KHN.fresh=0}
+  else if(a==='free'){khPlReset();KHN.sel=[];KHN.ti='';KHN.fresh=0;KHP.per=-1;KHP.all=true}   /* Build 389: «free reading» opens the wizard with no deadline already chosen */
   else if(a.indexOf('t:')===0){khPlReset();KHN.sel=[];KHN.ti='';KHN.fresh=0;khPlTpl(a.slice(2))}
   else if(a.indexOf('c:')===0){
     var k=khMyGet(a.slice(2));if(!k||k.e){khOpen('my');return}
@@ -46635,7 +46637,7 @@ function khMyNewDraw(){
   h+='<section class="kpc"><h3><i>'+n3[1]+'</i>'+T('في كم من الوقت؟','In how long?','در چه مدت؟')+'</h3><div class="kpchips">'
     +KHP_PER.map(function(p){return '<button type="button" class="kpchip" data-pl="per|'+p[0]+'" aria-pressed="false">'+T(p[1],p[2],p[3])+'</button>'}).join('')
     +'<button type="button" class="kpchip" data-pl="per|d" aria-pressed="false">'+T('تاريخ أحدده','A date I choose','تاریخی که تعیین می‌کنم')+'</button>'
-    +(KHP.conv?'':'<button type="button" class="kpchip kpfree" data-pl="per|f" aria-pressed="false">'+T('بلا موعد','No deadline','بدون مهلت')+'</button>')+'</div>';
+    +(KHP.conv?'':'<button type="button" class="kpchip kpfree" data-pl="per|f" aria-pressed="false">'+T('القراءة الحرة · بلا موعد','Free reading · no deadline','خواندن آزاد · بدون مهلت')+'</button>')+'</div>';
   h+='<div class="kprow" id="kpDateRow" hidden><label for="kpDate">'+T('تنتهي في','Ends on','پایان در')+'</label><input type="date" id="kpDate" data-pl-in="end" value="'+esc(KHP.end||'')+'"></div>';
   h+='<div id="kpSmart" class="kpsm"></div>';
   h+='<div class="kprow" id="kpStRow"><span>'+T('تبدأ','Starts','آغاز')+'</span><div class="kpchips"><button type="button" class="kpchip" data-pl="st|0" aria-pressed="false">'+T('اليوم','Today','امروز')+'</button><button type="button" class="kpchip" data-pl="st|1" aria-pressed="false">'+T('غداً','Tomorrow','فردا')+'</button></div></div>';
