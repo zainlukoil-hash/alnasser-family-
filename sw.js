@@ -1,31 +1,34 @@
 /* Al-Abdullah family platform · the page's worker · build 346
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 385, CACHE = 'nsr-page';
+var B = 386, CACHE = 'nsr-page', PAGE_N = 36978890;   /* PAGE_N: the length of the page of this build, for the count below */
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    self.clients.claim().then(function () {
-      /* build 374: one-time recovery — clear defective OTA staged version and
-         stale page cache so the fresh V201 loads from the server.
-         Preserves: user settings (nsr.pka, themes, etc.), authorized sessions, localStorage */
-      try {
-        var r = indexedDB.open('afia-ota', 1);
-        r.onsuccess = function () {
-          try {
-            var db = r.result;
-            var tx = db.transaction('f', 'readwrite');
-            tx.objectStore('f').delete('staged');
-            tx.oncomplete = function () { db.close(); };
-          } catch (e) { try { r.result.close(); } catch (x) {} }
-        };
-        r.onerror = function () {};
-      } catch (e) {}
-      /* clear the cached page so the browser fetches the new one */
-      return caches.delete('nsr-page').catch(function () {})
-    })
-  );
+  /* build 385 · the one-time recovery of build 374 (clear the kept page and the staged update) ran at EVERY activation, i.e. with every build, because this file changes with every build:
+     each update threw away the page that had just been brought and the staged next build, and the first opening afterwards had to download the whole page again over the network.
+     Every device has passed build 374 long ago, so the worker now only takes control. */
+  e.waitUntil(self.clients.claim());
 });
+/* build 385 · the first opening (and «update now») brings the whole page from the network. The bytes are counted as they pass, and said on «nsr-load» to the page's loader,
+   so the percentage on the opening screen is the real share of the page received. The page itself is handed on unchanged (the browser decoded it already: only the type is kept). */
+function metered(res) {
+  try {
+    if (!res.body || !self.BroadcastChannel || !PAGE_N || !self.ReadableStream) return res;
+    var bc = new BroadcastChannel('nsr-load'), got = 0, last = 0, rd = res.body.getReader();
+    var rs = new ReadableStream({
+      pull: function (ctl) {
+        return rd.read().then(function (v) {
+          if (v.done) { try { bc.postMessage({ t: 'load', got: PAGE_N, n: PAGE_N }); bc.close(); } catch (e) {} ctl.close(); return; }
+          got += v.value.length; var n = Date.now();
+          if (n - last > 150) { last = n; try { bc.postMessage({ t: 'load', got: Math.min(got, PAGE_N), n: PAGE_N }); } catch (e) {} }
+          ctl.enqueue(v.value);
+        });
+      },
+      cancel: function (why) { try { bc.close(); } catch (e) {} return rd.cancel(why); }
+    });
+    return new Response(rs, { status: res.status, statusText: res.statusText, headers: { 'content-type': res.headers.get('content-type') || 'text/html; charset=utf-8' } });
+  } catch (e) { return res; }
+}
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   /* build 318 · the journey's page («symphony/index.html?v=…», a big file that holds no names): kept on the device the first time it is opened, then opened from there at once (offline too).
@@ -62,7 +65,7 @@ self.addEventListener('fetch', function (e) {
           var cp = res.clone();
           caches.open(CACHE).then(function (c) { return c.put('./index.html', cp); }).catch(function () {}).then(function () { fin(); });
         } else fin();
-        return res;
+        return (res && res.ok && res.type === 'basic') ? metered(res) : res;
       }, function (err) { fin(); if (cached) return cached; throw err; });
     })
   );

@@ -151,6 +151,20 @@ html[dir=ltr] body{direction:ltr}
   html:not([lang=ar]) .go{margin-top:14px}
 }
 
+/* ---- zoom and move (Build 385): glass buttons on the picture; the picture itself is only seen through a different camera ---- */
+#zm{position:fixed;z-index:55;left:calc(10px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:10px;direction:ltr}
+#zm.on{display:flex}
+#zm button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(246,236,214,.34);background:rgba(255,255,255,.06);color:var(--pearl);display:grid;place-items:center;padding:0;cursor:pointer;opacity:.6;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .25s,background .25s,border-color .25s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#zm button:hover{opacity:1;background:rgba(255,255,255,.13)}
+#zm button:active{transform:scale(.93)}
+#zm button.act{opacity:1;background:rgba(242,184,102,.22);border-color:rgba(242,184,102,.72)}
+#zm button[disabled]{opacity:.22;cursor:default;pointer-events:none}
+#zm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#zm button:focus-visible{opacity:1;outline:2px solid var(--amber);outline-offset:2px}
+html.zmhand #cv{cursor:grab}html.zmdrag #cv{cursor:grabbing}
+@media (max-height:430px){#zm{gap:6px}#zm button{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){#zm button{transition:none}}
+
 html:not(.rd) body>*{visibility:hidden}
 </style>
 </head>
@@ -167,6 +181,12 @@ html:not(.rd) body>*{visibility:hidden}
 <div id="pops"></div>
 <div id="tip">المس أي نور على الشجرة لتسمع نغمة صاحبه، واسحب إصبعك على الفروع لتعزف</div>
 
+<div id="zm" role="group" aria-label="التكبير والتحريك">
+  <button id="zin" type="button" aria-label="تكبير" title="تكبير"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" type="button" aria-label="تصغير" title="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="zhand" type="button" aria-pressed="false" aria-label="تحريك العرض: اسحب لتحريك الصورة" title="تحريك العرض: اسحب لتحريك الصورة"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
+  <button id="zfit" type="button" aria-label="إعادة العرض الأصلي" title="إعادة العرض الأصلي"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
 <div id="bar" role="group" aria-label="مشغّل الرحلة">
   <button id="pp" aria-label="إيقاف مؤقّت"></button>
   <div id="trk" role="slider" aria-label="موضع الرحلة"><i class="ln"></i><i class="fl" id="fl"></i><span id="gl"></span></div>
@@ -255,7 +275,8 @@ var BLOOM = {}; // arrival times
 Object.keys(BR).forEach(function (k) { BLOOM[k] = BR[k][1]; });
 BLOOM[0] = ROOT_T;
 var CHAIN_G4 = [3, 22, 28];
-var PARENT = function (id) { return N[id].p; };
+var SKEL = { 61: 60 };   // limbs of the design whose record has moved: they grow from the limb they were drawn on
+var PARENT = function (id) { var s = SKEL[id]; if (s !== undefined && POS[s] && N[s]) return s; return N[id].p; };
 
 var BRANCH = {};
 function buildBranch(id) {
@@ -377,6 +398,45 @@ function setCam(t) {
   S = Math.min(W, H) / (900 / cam.z);
   cam.y += pk * .085 * H / S;
   cam.x -= pk * 430 * (1 - sm5((t - 3) / 6.5));       // on a phone the opening looks further left, so the lantern is in frame for the first note                         // on a tall phone the scene sits higher, leaving the water for the text and controls
+  uvApply();
+}
+/* ------------------------------------------------------------------ the person's own view (Build 385): zoom and move, on top of the film's camera */
+var UV = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0, hand: false, live: false, t0: 0 };   // z: zoom factor; x, y: the picture's shift on the screen in pixels; t*: where it is going
+var UV_MIN = .6, UV_MAX = 3.4;
+function uvApply() {   // called at the end of setCam: eases toward the target, then bends the camera
+  var now = performance.now(), dt = Math.min(100, UV.t0 ? now - UV.t0 : 16); UV.t0 = now;
+  if (UV.live || RM) { UV.z = UV.tz; UV.x = UV.tx; UV.y = UV.ty; }
+  else {
+    var k = 1 - Math.exp(-dt / 85);
+    UV.z += (UV.tz - UV.z) * k; UV.x += (UV.tx - UV.x) * k; UV.y += (UV.ty - UV.y) * k;
+    if (Math.abs(UV.tz - UV.z) < .0005) UV.z = UV.tz;
+    if (Math.abs(UV.tx - UV.x) < .15) UV.x = UV.tx;
+    if (Math.abs(UV.ty - UV.y) < .15) UV.y = UV.ty;
+  }
+  if (UV.z !== 1 || UV.x !== 0 || UV.y !== 0) { S *= UV.z; cam.x -= UV.x / S; cam.y -= UV.y / S; }
+}
+function uvClamp() {
+  UV.tz = clamp(UV.tz, UV_MIN, UV_MAX);
+  var mx = W * .55 * Math.max(UV.tz, 1), my = H * .55 * Math.max(UV.tz, 1);
+  UV.tx = clamp(UV.tx, -mx, mx); UV.ty = clamp(UV.ty, -my, my);
+}
+function uvZoomAt(f, px, py) {   // zoom by the factor f, keeping the screen point (px, py) where it is
+  var z1 = clamp(UV.tz * f, UV_MIN, UV_MAX); f = z1 / UV.tz;
+  var qx = px - W / 2, qy = py - H / 2;
+  UV.tx = qx - (qx - UV.tx) * f; UV.ty = qy - (qy - UV.ty) * f; UV.tz = z1; uvClamp(); uvUi();
+}
+function uvReset() { UV.tz = 1; UV.tx = 0; UV.ty = 0; uvUi(); }
+function uvUi() {
+  var a = $('zin'), b = $('zout'), c = $('zhand'), d = $('zfit'); if (!a) return;
+  a.disabled = UV.tz >= UV_MAX - .005; b.disabled = UV.tz <= UV_MIN + .005;
+  d.disabled = UV.tz === 1 && UV.tx === 0 && UV.ty === 0;
+  c.classList.toggle('act', UV.hand); c.setAttribute('aria-pressed', UV.hand ? 'true' : 'false');
+  document.documentElement.classList.toggle('zmhand', UV.hand);
+}
+var zmShown = false;
+function uvShow() {   // the buttons are there while the journey plays or the tree is free, never over the opening card
+  var on = T.mode === 'film' || T.mode === 'free';
+  if (on !== zmShown) { zmShown = on; $('zm').classList.toggle('on', on); if (on) uvUi(); }
 }
 function sx(x, p) { return (x - cam.x * (p === undefined ? 1 : p)) * S + W / 2; }
 function sy(y) { return (y - cam.y) * S + H / 2; }
@@ -1312,7 +1372,7 @@ function play(from, silent) {
 function pause() { if (T.mode !== 'film' || T.paused) return; T.paused = true; if (T.silent) T.off = filmTime(); else AU.ctx.suspend(); setPP(false); }
 function resume() { if (T.mode !== 'film' || !T.paused) return; T.paused = false; if (T.silent) T.perf0 = performance.now(); else AU.ctx.resume(); setPP(true); }
 function restart(t0) {
-  USER.length = 0; $('end').classList.add('off'); $('bar').classList.add('on'); T.mode = 'film'; T.paused = false;
+  uvReset(); USER.length = 0; $('end').classList.add('off'); $('bar').classList.add('on'); T.mode = 'film'; T.paused = false;
   if (T.silent) { T.off = t0 || 0; T.perf0 = performance.now(); } else { AU.ctx.resume(); AU.startFrom(t0 || 0); }
   setPP(true);
 }
@@ -1353,8 +1413,58 @@ function groundTap(px, py) {
   if (AU.ready && !T.silent && AU.ctx.state === 'running') AU.live.play(sky ? 'bell' : 'warm', hzC(cents), AU.ctx.currentTime + .004, sky ? .5 : .62, clamp((px / W - .5) * 1.4, -.8, .8));
   AU.E = Math.min(1, AU.E + .08);
 }
+/* ---- zoom and move by hand: two fingers (or the wheel) always zoom and move; with the move button on, one finger / the mouse drags the picture ---- */
+var UVP = {}, UVG = { mode: 0, id: 0, d: 0, mx: 0, my: 0 };   // mode 1: dragging, 2: pinching
+function uvOk() { return T.mode === 'film' || T.mode === 'free'; }
+function uvPts() { return Object.keys(UVP).map(function (k) { return UVP[k]; }); }
+function uvEnd(e) {
+  if (!UVP[e.pointerId]) return; delete UVP[e.pointerId];
+  if (UVG.mode === 2 && Object.keys(UVP).length < 2) UVG.mode = 0;
+  if (UVG.mode === 1 && e.pointerId === UVG.id) UVG.mode = 0;
+  if (!UVG.mode) { UV.live = false; document.documentElement.classList.remove('zmdrag'); }
+}
+cv.addEventListener('pointerdown', function (e) {
+  if (!uvOk()) return;
+  UVP[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var n = Object.keys(UVP).length;
+  if (n >= 2) {
+    PTR = null; UVG.mode = 2; UV.live = true;
+    var p = uvPts(); UVG.d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); UVG.mx = (p[0].x + p[1].x) / 2; UVG.my = (p[0].y + p[1].y) / 2;
+    document.documentElement.classList.add('zmdrag');
+  } else if (UV.hand) {
+    UVG.mode = 1; UVG.id = e.pointerId; UV.live = true; document.documentElement.classList.add('zmdrag');
+    try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+  }
+});
+cv.addEventListener('pointermove', function (e) {
+  var p = UVP[e.pointerId]; if (!p) return;
+  var ox = p.x, oy = p.y; p.x = e.clientX; p.y = e.clientY;
+  if (UVG.mode === 2) {
+    var q = uvPts(); if (q.length < 2) return;
+    var d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), mx = (q[0].x + q[1].x) / 2, my = (q[0].y + q[1].y) / 2;
+    if (UVG.d > 8 && d > 8) { uvZoomAt(d / UVG.d, UVG.mx, UVG.my); UV.tx += mx - UVG.mx; UV.ty += my - UVG.my; uvClamp(); uvUi(); }
+    UVG.d = d; UVG.mx = mx; UVG.my = my;
+  } else if (UVG.mode === 1 && e.pointerId === UVG.id) {
+    UV.tx += p.x - ox; UV.ty += p.y - oy; uvClamp(); uvUi();
+  }
+});
+cv.addEventListener('pointerup', uvEnd); cv.addEventListener('pointercancel', uvEnd);
+cv.addEventListener('wheel', function (e) {
+  if (!uvOk()) return; e.preventDefault();
+  var f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : .0016)); uvZoomAt(clamp(f, .8, 1.25), e.clientX, e.clientY);
+}, { passive: false });
+$('zin').addEventListener('click', function () { uvZoomAt(1.4, W / 2, H / 2); });
+$('zout').addEventListener('click', function () { uvZoomAt(1 / 1.4, W / 2, H / 2); });
+$('zhand').addEventListener('click', function () { UV.hand = !UV.hand; uvUi(); });
+$('zfit').addEventListener('click', uvReset);
+addEventListener('keydown', function (e) {
+  if (!uvOk() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '+' || e.key === '=') uvZoomAt(1.3, W / 2, H / 2); else if (e.key === '-' || e.key === '_') uvZoomAt(1 / 1.3, W / 2, H / 2); else if (e.key === '0') uvReset();
+});
+addEventListener('blur', function () { UVP = {}; UVG.mode = 0; UV.live = false; document.documentElement.classList.remove('zmdrag'); });
 var PTR = null;
 cv.addEventListener('pointerdown', function (e) {
+  if (UV.hand || UVG.mode || Object.keys(UVP).length > 1) return;   // moving or zooming the picture: no note is struck
   if (T.mode !== 'free' && !(T.mode === 'film' && !T.paused)) return;
   try { cv.setPointerCapture(e.pointerId); } catch (x) { }
   var now = performance.now(); PTR = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, last: now, hit: {} }; lastInteract = now;
@@ -1418,6 +1528,7 @@ function frame(now) {
   if (T.mode === 'film' && !T.paused && t >= TOTAL) { finish(); t = filmTime(); }
   while (USER.length && USER[0].t < t - 4) USER.shift();
   if (AU.ready) AU.levels();
+  uvShow();
   genTick(now);
   if (T.mode === 'idle') { draw(3.1 + Math.sin(now / 5000) * .25); placeLabels(0); }
   else { var tt = T.mode === 'free' ? t : Math.min(t, TOTAL); draw(tt); placeLabels(tt); }
@@ -1425,7 +1536,7 @@ function frame(now) {
 }
 resize();
 if (DBG !== null) { $('start').classList.add('off'); $('bar').classList.add('on'); T.mode = 'film'; T.paused = true; }
-window.__sym = { drawAt: function (t) { draw(t); placeLabels(t); }, seek: function (t) { USER.length = 0; T.dbgT = t; DBG = t; }, setQ: function (q) { Q = q; resize(); }, state: function () { return { t: filmTime(), Q: Q, S: S, cam: cam, mode: T.mode, ready: AU.ready, err: String(AU.err || ''), E: AU.E, tally: lastTally }; },
+window.__sym = { UV: UV, drawAt: function (t) { draw(t); placeLabels(t); }, seek: function (t) { USER.length = 0; T.dbgT = t; DBG = t; }, setQ: function (q) { Q = q; resize(); }, state: function () { return { t: filmTime(), Q: Q, S: S, cam: cam, mode: T.mode, ready: AU.ready, err: String(AU.err || ''), E: AU.E, tally: lastTally }; },
   AU: AU, Live: Live, play: play, T: T, USER: USER, EVT: EVT, PTS: PTS, LIVE_EVT: LIVE_EVT, ARR: ARR, strike: strike, pick: pickPerson, ground: groundTap, restart: restart, finish: finish, personHz: personHz, personDeg: personDeg, scr: function (x, y) { return [sx(x), sy(y)]; }, tallyAt: tallyAt,
   renderOffline: async function (seconds, mode) {
     var oc = new OfflineAudioContext(2, Math.floor(44100 * seconds), 44100), m = oc.createGain(); m.connect(oc.destination); var lv = new Live(oc, m, true), i;
@@ -1463,7 +1574,12 @@ requestAnimationFrame(frame);
    ['#go .lbl','','Begin the journey','آغاز سفر'],['#silent','','Without sound','بدون صدا'],
    ['#start .hint','','The sound is generated live from the family tree itself and answers your touch: every person has their own note. It is computer-made sound, not a recording of musicians, and there is no oud in it. Headphones are best.','صدا همان لحظه از خود درخت خانواده ساخته می‌شود و به لمس شما پاسخ می‌دهد: هر کس نغمهٔ خودش را دارد. این صدا را رایانه ساخته است و ضبط نوازندگان نیست، و عودی در آن نیست. هدفون بهتر است.'],
    ['#end .ep','','Touch any light to play its note, and drag across the branches. The tree plays by itself if you leave it.','روی هر نور بزنید تا نغمه‌اش نواخته شود و روی شاخه‌ها بکشید. اگر رهایش کنید، درخت خودش می‌نوازد.'],
-   ['#re .lbl','','Replay the journey','بازپخش سفر']
+   ['#re .lbl','','Replay the journey','بازپخش سفر'],
+   ['#zm','aria-label','Zoom and move','بزرگ‌نمایی و جابه‌جایی'],
+   ['#zin','aria-label','Zoom in','بزرگ‌نمایی'],['#zin','title','Zoom in','بزرگ‌نمایی'],
+   ['#zout','aria-label','Zoom out','کوچک‌نمایی'],['#zout','title','Zoom out','کوچک‌نمایی'],
+   ['#zhand','aria-label','Move the view: drag to pan the picture','جابه‌جایی نما: بکشید تا تصویر جابه‌جا شود'],['#zhand','title','Move the view: drag to pan the picture','جابه‌جایی نما: بکشید تا تصویر جابه‌جا شود'],
+   ['#zfit','aria-label','Reset the view','بازگشت به نمای اصلی'],['#zfit','title','Reset the view','بازگشت به نمای اصلی']
   ];
   function setLang(l){
     l=(l==='en'||l==='fa')?l:'ar'; window.__LG=l;

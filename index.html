@@ -10376,11 +10376,11 @@ svg[data-bl] > g > .vwh{pointer-events:auto}
 
 /* COSMOS — the sky, the window and the nearness bar take their tones from the theme (see cosmos_layer.js) */
 #galS .dlg.galx{
-  --cs0:color-mix(in srgb,var(--brand,#46d6c4) 16%,#0b1a2b);
-  --cs1:color-mix(in srgb,var(--brand,#46d6c4) 9%,#08111d);
-  --cs2:color-mix(in srgb,var(--brand,#46d6c4) 5%,#04080f);
+  --cs0:#0e1836;
+  --cs1:#080d22;
+  --cs2:#03050f;
   background:var(--cs2);color:#F1EBDA}
-html body #galS .dlg.galx>header{background:color-mix(in srgb,var(--brand,#46d6c4) 10%,#0a1320) !important;color:#F1EBDA !important;border-bottom:1px solid rgba(255,255,255,.08) !important;box-shadow:none}
+html body #galS .dlg.galx>header{background:#0a1124 !important;color:#F1EBDA !important;border-bottom:1px solid rgba(255,255,255,.08) !important;box-shadow:none}
 html body #galS .dlg.galx>header #galT,html body #galS .dlg.galx>header h2,html body #galS .dlg.galx>header .ttl{color:#F6E7B8 !important}
 html body #galS .dlg.galx>header .xbtn,html body #galS .dlg.galx>header .galui,html body #galS .dlg.galx>header .back{background:rgba(255,255,255,.08) !important;color:#F1EBDA !important;border-color:rgba(255,255,255,.16) !important}
 html body #galS .dlg.galx>header svg{color:inherit}
@@ -10761,7 +10761,11 @@ window.__nsrLD=(function(){
      +'.nld-pre{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(26px,8vh,76px));z-index:2147483647;padding:26px 22px 0;pointer-events:none;opacity:1;transition:opacity .45s ease}'
      +'.nld-pre::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-120px;z-index:-1;background:linear-gradient(to top,rgba(5,11,22,.78),rgba(5,11,22,0))}'
      +'.nld-pre.nld-out{opacity:0}'
-     +'@media (prefers-reduced-motion:reduce){.nld-f,.nld-pre{transition:none}}';
+     +'.nld-b::after{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:22%;border-radius:3px;background:linear-gradient(90deg,rgba(var(--gl,242,207,124),0),rgba(255,244,207,.75),rgba(var(--gl,242,207,124),0));animation:nldsh 1.9s ease-in-out infinite;will-change:transform;pointer-events:none}'
+     +'.nld[dir=rtl] .nld-b::after{animation-name:nldshr}'
+     +'.nld-f::after{animation:nldpu 1.7s ease-in-out infinite;will-change:opacity}'
+     +'@keyframes nldsh{0%{transform:translateX(0)}100%{transform:translateX(355%)}}@keyframes nldshr{0%{transform:translateX(0)}100%{transform:translateX(-355%)}}@keyframes nldpu{0%,100%{opacity:.6}50%{opacity:1}}'
+     +'@media (prefers-reduced-motion:reduce){.nld-f,.nld-pre{transition:none}.nld-b::after,.nld-f::after{animation:none}}';
     (document.head||document.documentElement).appendChild(s);
   }
   function mount(host,o){
@@ -10787,7 +10791,7 @@ window.__nsrLD=(function(){
     }
     function est(){var t=now();if(P>=0.08&&t>=600&&P<1){remMs=t*(1-P)/P;ev=t}else{remMs=null}}
     var ctl={
-      set:function(p,k){if(done)return;if(!(p>P))p=P;P=p;stage=p<.15?'init':p<.35?'data':p<.65?'tree':p<.85?'ui':'final';if(failed){failed=false;root.classList.remove('nld-fail')}est();paint()},
+      set:function(p,k){if(done)return;if(!(p>P))p=P;P=p;stage=k==='dl'?'data':(p<.15?'init':p<.35?'data':p<.65?'tree':p<.85?'ui':'final');if(failed){failed=false;root.classList.remove('nld-fail')}est();paint()},
       setLang:function(l){if(TX[l]){lang=l;paint()}},
       p:function(){return P},
       finish:function(){done=true;P=1;stage='ready';remMs=0;failed=false;root.classList.remove('nld-fail');paint();clearInterval(tick)},
@@ -10816,10 +10820,12 @@ window.__nsrLD=(function(){
       ctl=window.__nsrLD.mount(host,{lang:gl});ctl.set(MK.hd?MK.hd[0]:0,'init');
     }
     ev=now();window.__nsrLog.push(['hd',Math.round(ev)]);
+    var lastF=0;window.__nsrDL=function(f){try{if(fin||!ctl||!(f>lastF))return;lastF=f;ev=now();if(f===1||!window.__nsrLog.length||window.__nsrLog.length<400)window.__nsrLog.push(['dl',Math.round(ev),Math.round(f*100)]);ctl.set(0.06+0.56*f,'dl')}catch(x){}};
+    try{if(window.BroadcastChannel&&ctl){window.__nsrBc=new BroadcastChannel('nsr-load');window.__nsrBc.onmessage=function(e){try{var d=e.data;if(d&&d.t==='load'&&d.n>0)window.__nsrDL(Math.min(1,d.got/d.n))}catch(x){}}}}catch(e){}
     window.__nsrP=function(id){
       try{var m=MK[id];if(!m)return;ev=now();window.__nsrLog.push([id,Math.round(ev)]);if(ctl&&!fin)ctl.set(m[0],m[1])}catch(e){}
     };
-    function cleanup(){try{if(ctl)ctl.destroy()}catch(e){}try{if(host&&host.parentNode)host.parentNode.removeChild(host)}catch(e){}try{var s=document.getElementById('nldcss');if(s&&!document.querySelector('.nld'))s.remove()}catch(e){}}
+    function cleanup(){try{if(window.__nsrBc){window.__nsrBc.close();window.__nsrBc=null}}catch(e){}try{if(ctl)ctl.destroy()}catch(e){}try{if(host&&host.parentNode)host.parentNode.removeChild(host)}catch(e){}try{var s=document.getElementById('nldcss');if(s&&!document.querySelector('.nld'))s.remove()}catch(e){}}
     /* called by the script when the page is ready (no argument): 100% is shown, the splash goes at once and the confirmation fades over the page.
        Called with 1 on an error or a hard time limit: everything goes at once, as before. */
     window.__preRm=function(force){
@@ -10841,11 +10847,11 @@ window.__nsrLD=(function(){
       },2000);
     }
   }catch(e){}
-})();</script><script>(function(){var B=384;
+})();</script><script>(function(){var B=385;
 function runApp(){try{var s=document.getElementById("appjs"),n=document.createElement("script");n.text=s.textContent;document.head.appendChild(n)}catch(e){try{console.error(e)}catch(x){}}}
-window.__otaStart=function(){
-var d=0,to=setTimeout(function(){if(!d){d=1;runApp()}},2500);
-function go(){if(d)return;d=1;clearTimeout(to);runApp()}
+window.__otaStart=function(E){   /* E: the early look (see the end of this script): it only starts a staged build; with nothing staged it does nothing and the normal start goes on */
+var d=0,to=E?0:setTimeout(function(){if(!d){d=1;runApp()}},2500);
+function go(){if(E){d=1;return}if(d)return;d=1;clearTimeout(to);runApp()}
 try{
 if(window.top!==window||/[#&]noota(\b|=)/.test(location.hash)||!window.indexedDB||!window.Blob){go();return}
 try{localStorage.setItem("nsr.ota.t","1");localStorage.removeItem("nsr.ota.t")}catch(e){go();return}
@@ -10861,18 +10867,19 @@ var r=g.result,st=null,bad=+localStorage.getItem("nsr.ota.bad")||0;
 try{st=JSON.parse(localStorage.getItem("nsr.ota")||"null")}catch(e){}
 if(!r||!r.blob||!(r.b>B)||r.b<=bad){go();return}
 var same=st&&st.b===r.b;
-if(same&&!st.ok&&st.t>=1){
+if(same&&!st.ok&&st.t>=2){
 try{localStorage.setItem("nsr.ota.bad",String(r.b));localStorage.removeItem("nsr.ota")}catch(e){}
 try{db.transaction("f","readwrite").objectStore("f").delete("staged")}catch(e){}
 go();return}
 try{if(!same)localStorage.setItem("nsr.ota",JSON.stringify({b:r.b,t:1,ok:0}));else if(!st.ok)localStorage.setItem("nsr.ota",JSON.stringify({b:r.b,t:st.t+1,ok:0}))}catch(e){}
 d=1;clearTimeout(to);
-var put=function(t){document.open();document.write(t);document.close()};
+var put=function(t){document.open();var n=t.length,i=0,st=2097152;(function nx(){try{if(i>=n){document.close();return}var j=Math.min(n,i+st);document.write(t.slice(i,j));i=j;try{if(window.__nsrDL)window.__nsrDL(i/n)}catch(e){}setTimeout(nx,0)}catch(e){try{location.reload()}catch(x){}}})()};
 if(r.blob.text)r.blob.text().then(put,function(){d=0;go()});
 else{var fr=new FileReader();fr.onload=function(){put(fr.result)};fr.onerror=function(){d=0;go()};fr.readAsText(r.blob)}
 }catch(e){go()}}
 }catch(e){go()}}
 }catch(e){go()}};
+try{if(document.readyState==='loading')window.__otaStart(1)}catch(e){}
 })()</script><style>.tag.shahid{background:#065F46;color:#ECFDF5;border-color:#059669}
   .tag.missing{background:#78350F;color:#FEF3C7;border-color:#B45309}
 .dm-martyr use{filter:hue-rotate(90deg) saturate(1.5)}
@@ -42360,7 +42367,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:384,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:385,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
@@ -56510,7 +56517,7 @@ window.__cxCmp=1;
    The sound is made by the computer (not a recording of players). The card keeps its place and its name; only what it opens is new.
    ==================================================================================================== */
 (function(){
-var SYMV='a5c3a5cc',SY={on:0,r:null,f:null,url:null,msg:null,key:null};
+var SYMV='b1949fe2',SY={on:0,r:null,f:null,url:null,msg:null,key:null};
 /* the people the film names (the founder, the first sons, and the living branch it ends on): the ids of the tree */
 var SYM_IDS=[0,1,2,60,62,68,3,22,28];
 /* the name as the platform writes it in the language it is in (Arabic as it stands; English and Persian through the platform's own name function, without the number that tells two same names apart) */
@@ -62792,7 +62799,7 @@ document.getElementById('card').addEventListener('click',function(e){
   function pal(){
     var s=q1('#galS')||document.documentElement,g=function(n,d){var v='';try{v=(getComputedStyle(s).getPropertyValue(n)||'').trim()}catch(e){}return v||d};
     function rgb(c){var x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;var v=x.fillStyle,m;if(v.charAt(0)==='#')return[parseInt(v.substr(1,2),16),parseInt(v.substr(3,2),16),parseInt(v.substr(5,2),16)];m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(v);return m?[+m[1],+m[2],+m[3]]:[200,210,225]}
-    var br=rgb(g('--brand','#46d6c4')),gd=rgb(g('--gold','#E9CB7E'));
+    var br=[142,163,240],gd=rgb(g('--gold','#E9CB7E'));   /* starlight (periwinkle), not the theme colour */
     function lift(c,t){return [c[0]+(255-c[0])*t,c[1]+(255-c[1])*t,c[2]+(255-c[2])*t].map(Math.round)}
     COS.pal={ring:lift(br,.55),line:lift(br,.7),gold:lift(gd,.35),name:lift(br,.82)};
     return COS.pal;
