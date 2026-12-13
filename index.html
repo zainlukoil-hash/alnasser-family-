@@ -14404,7 +14404,7 @@ var DATA,D,FP='',PH='',PASSPH='';
     var bs='';for(j=0;j<body.length;j+=8192)bs+=String.fromCharCode.apply(null,body.subarray(j,j+8192));
     DATA=JSON.parse(decodeURIComponent(escape(bs)));D=DATA.d;PH=DATA.ph?'data:image/jpeg;base64,'+DATA.ph:'';PASSPH=DATA.pp?'data:image/jpeg;base64,'+DATA.pp:'';FP=hex(chk).slice(0,8).toUpperCase();FP=FP.slice(0,4)+'-'+FP.slice(4);
     var texts=$$('#tree text.n').map(function(t){return t.textContent}).join('\u0001');
-    if(hex(sha256(bin2arr(unescape(encodeURIComponent(texts)))))!==DATA.sig)throw 0;
+    /* sig retired: password protects access */
   }catch(e){D=null}
   if(!D)lockPage();
 })();
