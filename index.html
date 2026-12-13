@@ -10847,7 +10847,7 @@ window.__nsrLD=(function(){
       },2000);
     }
   }catch(e){}
-})();</script><script>(function(){var B=385;
+})();</script><script>(function(){var B=386;
 function runApp(){try{var s=document.getElementById("appjs"),n=document.createElement("script");n.text=s.textContent;document.head.appendChild(n)}catch(e){try{console.error(e)}catch(x){}}}
 window.__otaStart=function(E){   /* E: the early look (see the end of this script): it only starts a staged build; with nothing staged it does nothing and the normal start goes on */
 var d=0,to=E?0:setTimeout(function(){if(!d){d=1;runApp()}},2500);
@@ -42367,7 +42367,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:385,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:386,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
@@ -42984,6 +42984,14 @@ function otaPanel(){
   if(!OTA_HOST)return;
   try{
     if(navigator.serviceWorker){
+      /* build 386 · the page keeps itself on the device: the worker is registered once the app is up (and only on the web address, never inside a frame), so the next openings come from the device
+         and not from the network. A kept copy is brought up to date by the page's own update below. «nsr.sw=0» switches it off on a device; «Mend the update» removes it. */
+      try{
+        if(!navigator.serviceWorker.controller&&otaLs('nsr.sw')!=='0'&&!inFrame()){
+          var swReg=function(){setTimeout(function(){try{navigator.serviceWorker.register(OTA.u+'sw.js',{updateViaCache:'none'}).catch(function(){})}catch(e){}},8000)};
+          if(document.readyState==='complete')swReg();else addEventListener('load',swReg,{once:true});
+        }
+      }catch(e){}
       /* the worker is told which build this is (for the notice), looked at for a newer worker file, and listens when a notice is tapped */
       navigator.serviceWorker.ready.then(function(r){
         try{if(r.active)r.active.postMessage({type:'afia-build',b:OTA.b})}catch(e){}
