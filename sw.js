@@ -1,7 +1,7 @@
 /* Al-Abdullah family platform · the page's worker · build 346
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 388, CACHE = 'nsr-page', PAGE_N = 36982745;   /* PAGE_N: the length of the page of this build, for the count below */
+var B = 389, CACHE = 'nsr-page', PAGE_N = 36993331;   /* PAGE_N: the length of the page of this build, for the count below */
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   /* build 385 · the one-time recovery of build 374 (clear the kept page and the staged update) ran at EVERY activation, i.e. with every build, because this file changes with every build:
