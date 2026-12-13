@@ -4,7 +4,27 @@
 var B = 374, CACHE = 'nsr-page';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil(
+    self.clients.claim().then(function () {
+      /* build 374: one-time recovery — clear defective OTA staged version and
+         stale page cache so the fresh V201 loads from the server.
+         Preserves: user settings (nsr.pka, themes, etc.), authorized sessions, localStorage */
+      try {
+        var r = indexedDB.open('afia-ota', 1);
+        r.onsuccess = function () {
+          try {
+            var db = r.result;
+            var tx = db.transaction('f', 'readwrite');
+            tx.objectStore('f').delete('staged');
+            tx.oncomplete = function () { db.close(); };
+          } catch (e) { try { r.result.close(); } catch (x) {} }
+        };
+        r.onerror = function () {};
+      } catch (e) {}
+      /* clear the cached page so the browser fetches the new one */
+      return caches.delete('nsr-page').catch(function () {})
+    })
+  );
 });
 self.addEventListener('fetch', function (e) {
   var r = e.request;
