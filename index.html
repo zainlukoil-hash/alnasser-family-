@@ -11168,7 +11168,7 @@ window.__nsrLD=(function(){
     var lastF=0;window.__nsrDL=function(f){try{if(fin||!ctl||!(f>lastF))return;lastF=f;ev=now();if(f===1||!window.__nsrLog.length||window.__nsrLog.length<400)window.__nsrLog.push(['dl',Math.round(ev),Math.round(f*100)]);ctl.set(0.06+0.56*Math.min(1,f/(window.__nsrLIMF||1)),'dl')}catch(x){}};
     try{if(window.BroadcastChannel&&ctl){window.__nsrBc=new BroadcastChannel('nsr-load');window.__nsrBc.onmessage=function(e){try{var d=e.data;if(d&&d.t==='load'&&d.n>0)window.__nsrDL(Math.min(1,d.got/d.n))}catch(x){}}}}catch(e){}
     /* Build 387 · while a big block is still arriving, what the browser has already read of it is the progress: the text grows inside its script element as the bytes come */
-    var PL={ap:['appjs',4463353,0.204,0.32],af:['afblobs',6173965,0.32,0.62]},plT=0;
+    var PL={ap:['appjs',4470799,0.204,0.32],af:['afblobs',6173965,0.32,0.62]},plT=0;
     /* Build 394 · the app may start when the first part of the block (the sounds and backgrounds, blobs 0-344) is here; the family portraits that follow arrive while it is already working */
     window.__nsrLIM=6173965;window.__nsrLIMF=0.4106;
     window.__nsrEnough=function(){try{var e=document.getElementById('afblobs'),n=e&&e.firstChild?e.firstChild.length:0;return n>=window.__nsrLIM}catch(x){return false}};
@@ -11237,7 +11237,7 @@ window.__nsrLD=(function(){
       },2000);
     }
   }catch(e){}
-})();</script><script>(function(){var B=398;
+})();</script><script>(function(){var B=400;
 function runApp(){try{var s=document.getElementById("appjs"),n=document.createElement("script");n.text=s.textContent;document.head.appendChild(n)}catch(e){try{console.error(e)}catch(x){}}}
 window.__nsrRun=runApp;window.__nsrB=B;   /* Build 387: the gate that came early starts the app again through this */
 window.__otaStart=function(E){   /* E: the early look (see the end of this script): it only starts a staged build; with nothing staged it does nothing and the normal start goes on */
@@ -28289,7 +28289,7 @@ function qrResults(){
    The files are not inside the page: they wait on the web address, SEALED with the same key as the updates (so nothing there is readable),
    and are fetched only when somebody presses the button. They are opened here with the very routine that opens an update.
    ===================================================================== */
-var PRN={v:1,busy:false,ready:null,emb:null,list:[{"s": 100, "f": "pr100.bin", "n": 4819030, "rl": 44, "rc": "111.8", "h": "8a4aeb272c", "alt": 42, "best": 1}, {"s": 90, "f": "pr90.bin", "n": 4742998, "rl": 36, "rc": "91.4", "h": "0eded76994"}, {"s": 75, "f": "pr75.bin", "n": 4606772, "rl": 30, "rc": "76.2", "h": "c4e913e6f9"}, {"s": 60, "f": "pr60.bin", "n": 4342788, "rl": 24, "rc": "61", "h": "7137400d26"}]};
+var PRN={v:1,busy:false,ready:null,emb:null,list:[{"s": 100, "f": "pr100.bin", "n": 3992892, "rl": 44, "rc": "111.8", "h": "4b5bf8e31a", "alt": 42, "best": 1}, {"s": 90, "f": "pr90.bin", "n": 3992930, "rl": 36, "rc": "91.4", "h": "9676356541"}, {"s": 75, "f": "pr75.bin", "n": 3992926, "rl": 30, "rc": "76.2", "h": "ddb45279bd"}, {"s": 60, "f": "pr60.bin", "n": 3992928, "rl": 24, "rc": "61", "h": "d758e1a55d"}]};
 NOBACK.prnS=1;
 function prnIcon(){
   if(document.getElementById('prnSym'))return;
@@ -31267,7 +31267,7 @@ $('#bExplore').onclick=function(){
   var G=[
     [exHead('i-wheel',T('الشجرة بوجوه جديدة','The tree, seen anew','درخت با چهره‌های تازه'),T('طرق مختلفة لرؤية العائلة نفسها','Different ways to see the same family','')),wheel,lifeI,treeI,emb,gbi,o[1],o[7],o[0],o[19]],
     [exHead('i-relation',T('القرابة والأقارب','Kinship and relatives','خویشاوندی'),T('من أنا بالنسبة لهم، وكيف نلتقي','How I stand to them, and where we meet','')),o[8],o[10],o[16],o[17],bhi,item('i-road',mgTitle(),mgExSub(),function(){mgOpen()}),o[15]],
-    [exHead('i-names',T('الأسماء والبحث','Names and search','نام‌ها و جستجو'),T('ابحث، واسأل، وتتبّع الأسماء','Search, ask, follow the names','')),o[3],o[9],o[2],o[13],item('i-names',T('لقب العبدالله','The name Al-Abdullah','نام «العبدالله»'),lqExT('خمس روايات عن أصل اللقب ومعناه، من الموروث الشفهي للعائلة','Five accounts of where the name comes from, from the family’s oral heritage','پنج روایت دربارهٔ ریشهٔ نام، از میراث شفاهی خانواده'),function(){lqOpen()})],
+    [exHead('i-names',T('الأسماء والبحث','Names and search','نام‌ها و جستجو'),T('ابحث، واسأل، وتتبّع الأسماء','Search, ask, follow the names','')),o[3],o[9],o[2],o[13],item('i-names',T('لقب العبدالله','The name Al-Abdullah','نام «العبدالله»'),lqExT(),function(){lqOpen()})],
     [exHead('i-chart',T('أرقام وأماكن','Figures and places','آمار و مکان‌ها'),T('حساب وجغرافيا وإحصاء','Counting, geography and statistics','')),o[18],o[5],o[11],o[12]],
     [exHead('i-book',T('تعلّم وأسهم','Learn and contribute','بیاموزید و مشارکت کنید'),T('للأجيال الجديدة وللمعِد','For the new generations and for the author','')),learn,booklet,sbox,o[4],o[6]],
     [exHead('i-share',T('شارك ووثّق','Share and record','اشتراک و ثبت'),T('رمز، وأرشيف، وصاحب العمل','A code, the archive, and the author','')),occ,cgi,qr,o[20],o[21]],
@@ -33773,9 +33773,9 @@ bhOpen=function(){
    ===================================================================== */
 var LQ={"intro":"لقب «العبدالله» نسبةً إلى الجدّ الأكبر، وهو آخر من عُرف من النسب، واسمه عبد الله.","ien":"The family name “Al-Abdullah” comes from the eldest forefather, the last one known in the lineage, whose name was Abdullah.","ifa":"نام «العبدالله» به نیای بزرگ خانواده بازمی‌گردد؛ او آخرین نیای شناخته‌شدهٔ نَسَب است و نامش عبدالله بود.","secs":[],"concl":[]};
 function lqN(){return (typeof LQ!=='undefined'&&LQ&&LQ.secs&&LQ.secs.length)||0}
-function lqSubT(a,b,c){return lqN()?T(a,b,c):T('أصل اللقب ومعناه','Where the name comes from and what it means','ریشه و معنای نام')}
-function lqExT(a,b,c){return lqN()?T(a,b,c):T('اللقب نسبةً إلى الجدّ الأكبر عبد الله، آخر من عُرف من النسب','The name comes from the eldest forefather, Abdullah, the last known in the lineage','نام از نیای بزرگ، عبدالله، آخرین نیای شناخته‌شده')}
-function lqEndT(a,b,c){return lqN()?T(a,b,c):T('هذا ما عُرف حتى الآن، ويُضاف إليه كلما توفّرت المعلومات.','This is what is known so far; more will be added as information becomes available.','این آنچه تاکنون دانسته شده است؛ با فراهم شدن اطلاعات، بیشتر افزوده می‌شود.')}
+function lqSubT(){return T('أصل اللقب ومعناه','Where the name comes from and what it means','ریشه و معنای نام')}
+function lqExT(){return T('اللقب نسبةً إلى الجدّ الأكبر عبد الله، آخر من عُرف من النسب','The name comes from the eldest forefather, Abdullah, the last known in the lineage','نام از نیای بزرگ، عبدالله، آخرین نیای شناخته‌شده')}
+function lqEndT(){return T('هذا ما عُرف حتى الآن، ويُضاف إليه كلما توفّرت المعلومات.','This is what is known so far; more will be added as information becomes available.','این آنچه تاکنون دانسته شده است؛ با فراهم شدن اطلاعات، بیشتر افزوده می‌شود.')}
 function lqBioBtn(){
   if(typeof bioHas!=='function'||!bioHas(0))return '';
   return '<div class="lqbiow"><button type="button" class="lqbio" data-bioopen="0"><svg aria-hidden="true"><use href="#i-book"/></svg><span>'+esc(T('سيرة الجدّ الأكبر','The eldest forefather’s life story','زندگی‌نامهٔ نیای بزرگ'))+'</span></button></div>';
@@ -33822,7 +33822,8 @@ var MG={"facts":[],"secs":[]};
 function mgTitle(){return T('هجرة العبدالله من البحرين إلى العراق','The Al-Abdullah migration from Bahrain to Iraq','کوچ العبدالله از بحرین به عراق')}
 function mgSub(){return ''}
 function mgExSub(){return T('ميسان حسب ما يُقال · قيد الدراسة والبحث','Maysan, as it is said · under study and research','میسان، طبق آنچه گفته می‌شود · در دست مطالعه و پژوهش')}
-function mgIntro(){return T('الموضوع قيد الدراسة والبحث، ويحتاج إلى الوصول إلى طرف الخيط وإثبات ما يُشاع. وحسب ما يُقال، دون جزم، فإن وجهتهم كانت ميسان، وإن والد الجدّ الأكبر عبد الله هو من هاجر. وسيُحدَّث هذا القسم تباعاً كلما توفّرت المعلومات.','The subject is under study and research; it still needs a thread to follow and proof of what is being said. According to what is said, though not with certainty, their destination was Maysan, and the father of the eldest forefather Abdullah is the one who migrated. This section will be updated progressively as information becomes available.','این موضوع در دست مطالعه و پژوهش است و هنوز به یافتن سرنخ و اثبات آنچه شایع است نیاز دارد. طبق آنچه گفته می‌شود، و نه به‌طور قطعی، مقصدشان میسان بود و پدر نیای بزرگ عبدالله کسی بود که کوچ کرد. این بخش به‌تدریج با فراهم شدن اطلاعات به‌روز می‌شود.')}
+function mgIntro(){return T('الموضوع قيد الدراسة والبحث، ويحتاج إلى الوصول إلى طرف الخيط وإثبات ما يُشاع. وحسب ما يُقال، دون جزم، فإن وجهتهم كانت ميسان، وإن والد الجدّ الأكبر عبد الله هو من هاجر. ويُرجَّح أن آباء الجدّ الأكبر نزحوا مع العوائل التي هاجرت من البحرين، وهي مبيّنة في خريطة «عوائل البحرين في البصرة». وسيُحدَّث هذا القسم تباعاً كلما توفّرت المعلومات.','The subject is under study and research; it still needs a thread to follow and proof of what is being said. According to what is said, though not with certainty, their destination was Maysan, and the father of the eldest forefather Abdullah is the one who migrated. It is considered likely that the forefathers of the eldest forefather moved along with the families who left Bahrain, shown on the map “Bahraini families in Basra”. This section will be updated progressively as information becomes available.','این موضوع در دست مطالعه و پژوهش است و هنوز به یافتن سرنخ و اثبات آنچه شایع است نیاز دارد. طبق آنچه گفته می‌شود، و نه به‌طور قطعی، مقصدشان میسان بود و پدر نیای بزرگ عبدالله کسی بود که کوچ کرد. محتمل است که پدران نیای بزرگ همراه خانواده‌هایی که از بحرین کوچ کردند نقل مکان کرده باشند؛ این خانواده‌ها در نقشهٔ «خانواده‌های بحرینی در بصره» آمده‌اند. این بخش به‌تدریج با فراهم شدن اطلاعات به‌روز می‌شود.')}
+function mgMapBtn(){return '<div class="lqbiow"><button type="button" class="lqbio" data-mg="geo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>'+esc(T('خريطة عوائل البحرين في البصرة','Map: Bahraini families in Basra','نقشه: خانواده‌های بحرینی در بصره'))+'</span></button></div>'}
 function mgHTML(){
   var h='<div class="biof">'+MG.facts.map(function(f){return '<div><span>'+esc(T(f[0][0],f[0][1],f[0][2]))+'</span><b>'+esc(T(f[1][0],f[1][1],f[1][2]))+'</b></div>'}).join('')+'</div>';
   if(false){
@@ -34006,7 +34007,7 @@ function rdModelBio(i){
 }
 function rdModelLq(){
   var m={kind:'lq',title:T('لقب “العبدالله”','The name “Al-Abdullah”','نام «العبدالله»'),kick:T('تراث شفوي','Oral heritage','میراث شفاهی'),
-    sub:lqSubT('خمس روايات في أصل اللقب ومعناه','Five accounts of where the name comes from and what it means','پنج روایت دربارهٔ ریشه و معنای نام'),icon:'i-book',tags:[],
+    sub:lqSubT(),icon:'i-book',tags:[],
     sum:null,intro:lqIntro(),introTr:LANG!=='ar'&&!!lqIntroTr(),rel:[]};
   m.name=m.title;
   m.secs=LQ.secs.map(function(s,k){return {h:T(s.h[0],s.h[1],s.h[2]),n:LANG==='ar'?s.n:T('','Account '+(k+1),'روایت '+nz(k+1)),chips:s.chips||[],ps:trPs(s),tr:trIs(s)}});
@@ -34050,6 +34051,7 @@ function rdRender(m){
   if(LANG!=='ar'&&m.sum)h+='<div class="rdsum bioloc"><h4 class="bioh">'+T('','Summary','خلاصه')+'</h4><ul class="biol">'+m.sum.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p class="note">'+T('','The full text below is kept in Arabic, as the author wrote it.','متن کامل زیر به زبان عربی و به همان صورتی که نویسنده نوشته آمده است.')+'</p></div>';
   if(m.intro)h+='<div class="rdbody">'+rdP(m.intro,true,m.introTr)+'</div>';
   if(m.kind==='lq')h+=lqBioBtn();
+  if(m.kind==='mg')h+=mgMapBtn();
   /* table of contents */
   if(m.secs.length>=3)h+='<nav class="rdtoc" aria-label="'+T('الفهرس','Contents','فهرست')+'">'+m.secs.map(function(s,k){return '<button type="button" data-rdgo="'+k+'"><b>'+(s.star?'✦':nz(k+1))+'</b><span>'+esc(s.h)+'</span></button>'}).join('')+'</nav>';
   /* chapters */
@@ -34203,7 +34205,7 @@ function slBudget(){return (window.innerWidth||800)<=640?330:520}
 function slBuild(){
   var tr=LANG!=='ar',S=[];
   S.push({t:'cover'});
-  S.push({t:'txt',kick:lqN()?T('مقدمة','Introduction','درآمد'):T('أصل اللقب','Origin of the name','ریشهٔ نام'),body:[lqIntro()],tr:tr,bio0:true});
+  S.push({t:'txt',kick:T('أصل اللقب','Origin of the name','ریشهٔ نام'),body:[lqIntro()],tr:tr,bio0:true});
   LQ.secs.forEach(function(s,k){
     var head=T(s.h[0],s.h[1],s.h[2]),kick=tr?T('','Account '+(k+1),'روایت '+nz(k+1)):s.n;
     var pages=lqsSplit(trPs(s),slBudget());
@@ -34222,11 +34224,11 @@ function slSlide(s,k){
     h+='<span class="rdk">'+esc(T('تراث شفوي','Oral heritage','میراث شفاهی'))+'</span>'
       +'<p class="slpre">'+esc(T('لقب','The name','نام'))+'</p><h2 class="sltitle">'+esc(T('العبدالله','“Al-Abdullah”','العبدالله'))+'</h2>'
       +'<div class="rdsep slsep" aria-hidden="true"><i></i>'+rdStar('rdmini')+'<i></i></div>'
-      +'<p class="slline">'+esc(lqSubT('خمس روايات في أصل اللقب ومعناه','Five accounts of where the name comes from and what it means','پنج روایت دربارهٔ ریشه و معنای نام'))+'</p>'
+      +'<p class="slline">'+esc(lqSubT())+'</p>'
       +'<p class="slhint">'+esc(T('استعمل الأسهم أو اسحب للتنقل · أو اضغط «تشغيل»','Use the arrows or swipe · or press Play','با پیکان‌ها یا کشیدن حرکت کنید · یا «پخش» را بزنید'))+'</p>';
   }else if(s.t==='end'){
     h+=rdStar('slbig')+'<h2 class="sltitle sm">'+esc(T('والله أعلم','And God knows best','و خدا داناتر است'))+'</h2>'
-      +'<p class="slline">'+esc(lqEndT('هذه الروايات من الموروث الشفهي للعائلة، تُروى ولا يُجزم بإحداها.','These accounts belong to the family’s oral heritage: they are told, and none is declared certain.','این روایت‌ها از میراث شفاهی خانواده است؛ نقل می‌شوند و هیچ‌یک قطعی اعلام نمی‌شود.'))+'</p>'
+      +'<p class="slline">'+esc(lqEndT())+'</p>'
       +'<div class="acts slacts"><button type="button" class="btn pri" data-sl="read"><svg><use href="#i-book"/></svg>'+esc(T('اقرأ النص كاملاً','Read the full text','متن کامل را بخوانید'))+'</button>'
       +'<button type="button" class="btn" data-sl="again"><svg><use href="#i-play"/></svg>'+esc(T('أعد العرض','Play again','دوباره'))+'</button></div>';
   }else{
@@ -42228,7 +42230,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:398,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:400,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
@@ -48828,6 +48830,87 @@ if(typeof NFI!=='undefined')NFI.push({id:'pwa',g:5,ic:'i-install',
   t:function(){return T('ثبّت المنصة على جهازك','Install the platform','پلتفرم را نصب کنید')},
   s:function(){return pwaStandalone()?T('مثبّتة على هذا الجهاز وتعمل كتطبيق','Installed on this device, running as an app','روی این دستگاه نصب شده و مثل برنامه کار می‌کند'):pwaInstalledHint()?T('مثبّتة على هذا الجهاز: افتحها من أيقونتها','Installed on this device: open it from its icon','روی این دستگاه نصب شده: از نشانش باز کنید'):T('أيقونة خاصة على شاشة الموبايل أو سطح المكتب، وفتح بنقرة، وبلا إنترنت','Its own icon on the phone screen or the desktop; one tap; works offline','نشان ویژه روی صفحهٔ موبایل یا میزکار؛ با یک ضربه و بی‌اینترنت')},
   fn:function(){pwaOpen()}});
+
+/* =====================================================================
+   Build 400 · «كتاب سِيَر العبدالله»: the book of the life stories (a PDF of 43 A4 pages), brought only when asked.
+   It holds the biographies, which are private, so unlike the print files (sealed with the page's own key) it is SEALED WITH THE FAMILY PASSWORD:
+   AES-256-GCM, the key made from the password by PBKDF2 (the same password this browser already holds to open the family data).
+   The file waits on the web address (siyar-book.bin), is fetched when the button is pressed, opened here, and offered to share or save. Nothing is stored.
+   ===================================================================== */
+var SYB={f:'siyar-book.bin',n:12078969,h:'09c6d25cf3',it:200000,busy:false,ready:null};
+function sybOpen(){
+  prnIcon();prnCss();prnSheet();SYB.ready=null;SYB.busy=false;
+  $('#prnT').textContent=T('كتاب سِيَر العبدالله','The life-stories book of Al-Abdullah','کتاب زندگی‌نامه‌های العبدالله');
+  var mb=Math.round(SYB.n/1048576);
+  $('#prnB').innerHTML='<p class="note">'+T('سِيَر أفراد العائلة في كتاب واحد جاهز للقراءة والطباعة: غلاف ومقدمة وفهرس وخرائط الفروع، ثم سيرة كل واحد مع صوره.','The family’s life stories in one book ready to read and print: a cover, an introduction, a contents page and maps of the branches, then each person’s story with his pictures.','زندگی‌نامهٔ اعضای خانواده در یک کتاب آمادهٔ خواندن و چاپ: جلد، پیشگفتار، فهرست و نقشهٔ شاخه‌ها، سپس زندگی‌نامهٔ هر کس با تصویرهایش.')+'</p>'
+   +'<div class="prnl"><button type="button" class="prnc top" id="sybGo"><svg><use href="#i-book"/></svg><div><b>'+T('تنزيل الكتاب (PDF)','Download the book (PDF)','دریافت کتاب (PDF)')+'</b><span>'+T('صفحات A4 · نحو '+nz(mb)+' ميغا','A4 pages · about '+mb+' MB','صفحه‌های A4 · حدود '+nz(mb)+' مگابایت')+'</span></div></button></div>'
+   +'<div class="prnst" id="prnSt" role="status" aria-live="polite"></div><div class="acts" id="prnAct" style="display:none"></div>'
+   +'<p class="note">'+T('الكتاب مشفَّر بكلمة سر العائلة، ولا يُنزَّل إلا عند الضغط، فلا يؤثر على سرعة الصفحة.','The book is sealed with the family password and downloaded only when you press, so it does not slow the page.','کتاب با گذرواژهٔ خانواده رمزگذاری شده و فقط با فشردن دکمه دریافت می‌شود، پس سرعت صفحه را کم نمی‌کند.')+'</p>';
+  $('#sybGo').onclick=sybGet;
+  openS('prnS');
+}
+function sybFetch(onp){
+  if(!OTA.u)return Promise.reject('nourl');
+  return fetch(OTA.u+SYB.f+'?p='+SYB.h).then(function(r){
+    if(!r.ok)throw 'http';
+    var tot=+r.headers.get('content-length')||SYB.n;
+    if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(a){return new Uint8Array(a)});
+    var rd=r.body.getReader(),parts=[],got=0;
+    return (function pump(){return rd.read().then(function(x){
+      if(x.done){var out=new Uint8Array(got),p=0;parts.forEach(function(c){out.set(c,p);p+=c.length});return out}
+      parts.push(x.value);got+=x.value.length;onp(Math.min(1,got/tot));return pump();
+    })})();
+  });
+}
+function sybDecrypt(buf,pw){
+  if(buf.length<50||buf[0]!==65||buf[1]!==70||buf[2]!==83||buf[3]!==66||buf[4]!==1)return Promise.reject('fmt');
+  var salt=buf.subarray(5,21),iv=buf.subarray(21,33),ct=buf.subarray(33);
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:SYB.it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  }).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct)}).then(function(p){return new Uint8Array(p)});
+}
+function sybAct(bl,name){
+  var a=$('#prnAct');if(!a)return;
+  if(!bl){a.style.display='none';a.innerHTML='';return}
+  var f=null;try{f=new File([bl],name,{type:'application/pdf'})}catch(e){}
+  var can=false;try{can=!!(f&&!inFrame()&&canShareFiles([f]))}catch(e){}
+  var TT=T('كتاب سِيَر العبدالله','The life-stories book of Al-Abdullah','کتاب زندگی‌نامه‌های العبدالله');
+  a.innerHTML=(can?'<button class="btn pri" type="button" id="prnShare"><svg><use href="#i-share"/></svg>'+T('مشاركة الكتاب','Share the book','اشتراک‌گذاری کتاب')+'</button>':'')
+   +'<button class="btn'+(can?'':' pri')+'" type="button" id="prnSave"><svg><use href="#i-save"/></svg>'+T('حفظ الكتاب','Save the book','ذخیرهٔ کتاب')+'</button>';
+  a.style.display='';
+  var sh=$('#prnShare');if(sh)sh.onclick=function(){sendFile(bl,name,'application/pdf',true,TT)};
+  $('#prnSave').onclick=function(){sendFile(bl,name,'application/pdf',false,TT)};
+}
+function sybGet(){
+  if(SYB.busy)return;
+  var st=$('#prnSt'),go=$('#sybGo');if(!st||!go)return;
+  function say(msg,pc){st.innerHTML='<div>'+msg+'</div>'+(pc==null?'':'<div class="prnbar"><i style="width:'+pc+'%"></i></div>')}
+  function done(){SYB.busy=false;go.disabled=false}
+  function fail(why){done();say(why||T('تعذّر تنزيل الكتاب الآن. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.','The book could not be downloaded now. Check the internet connection and try again.','اکنون دریافت کتاب ممکن نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.'))}
+  var pw='';try{pw=localStorage.getItem('nsr.pka')||''}catch(e){}
+  if(!pw||!(window.crypto&&crypto.subtle)){fail(T('لا يمكن فتح الكتاب في هذه النسخة. افتح المنصة من عنوانها الرسمي بكلمة السر ثم أعد المحاولة.','The book cannot be opened in this copy. Open the platform from its official address with the password and try again.','کتاب در این نسخه باز نمی‌شود. پلتفرم را از نشانی رسمی با گذرواژه باز کنید و دوباره تلاش کنید.'));return}
+  SYB.busy=true;go.disabled=true;SYB.ready=null;sybAct(null);
+  var dl=T('جارٍ تنزيل الكتاب…','Downloading the book…','در حال دریافت کتاب…');
+  say(dl,0);
+  sybFetch(function(f){say(dl+' '+nz(Math.round(f*100))+'%',Math.round(f*70))}).then(function(buf){
+    say(T('جارٍ فتح الكتاب بكلمة السر…','Opening the book with the password…','در حال بازکردن کتاب با گذرواژه…'),80);
+    return sybDecrypt(buf,pw);
+  }).then(function(pt){
+    if(!pt||pt[0]!==37||pt[1]!==80||pt[2]!==68||pt[3]!==70){fail(T('لم يمرّ الكتاب فحص السلامة. أعد المحاولة.','The book did not pass the integrity check. Try again.','کتاب از بررسی صحت نگذشت. دوباره تلاش کنید.'));return}
+    var name='Siyar_Al-Abdullah_Book.pdf',bl=new Blob([pt],{type:'application/pdf'});
+    done();SYB.ready={bl:bl,name:name};
+    say('✓ '+T('الكتاب جاهز','The book is ready','کتاب آماده است'),100);
+    sybAct(bl,name);
+  },function(e){
+    if(e==='fmt'||(e&&(e.name==='OperationError'||e.name==='InvalidAccessError')))fail(T('لا يطابق هذا الكتاب كلمة السر الحالية. أخبر المعِد ليحدّثه.','This book does not match the current password. Tell the author so that he updates it.','این کتاب با گذرواژهٔ کنونی نمی‌خواند. به تهیه‌کننده بگویید به‌روزش کند.'));
+    else fail();
+  });
+}
+
+if(typeof NFI!=='undefined')NFI.push({id:'siyarbook',g:5,ic:'i-book',
+  t:function(){return T('كتاب سِيَر العبدالله (PDF)','The life-stories book of Al-Abdullah (PDF)','کتاب زندگی‌نامه‌های العبدالله (PDF)')},
+  s:function(){return T('سِيَر أفراد العائلة في كتاب للقراءة والطباعة','The family’s life stories in one book to read and print','زندگی‌نامهٔ خانواده در یک کتاب برای خواندن و چاپ')},
+  fn:function(){sybOpen()}});
 /* ---- build 283 · a visible «install» button on the laptop / desktop ----
    The browser's install offer used to be seen only on the lock screen, and a device that remembers the password never shows that screen;
    the sheet in Explore was the only other way. Here a small button stays on the screen (a laptop-size window with a mouse) until the app is installed.
@@ -57530,6 +57613,7 @@ mmBuild=function(){
       {ic:'i-book',t:T('رؤية المشروع','The vision','چشم‌انداز طرح'),s:T('النص الكامل وأرشيف الذكريات','The full text and the memory archive','متن کامل و بایگانی خاطرات'),ok:true,f:function(){go(openVision)}},
       {ic:'i-qr',t:T('رمز QR للمشجرة','QR code of the tree','کد QR درخت'),s:T('يفتح المشجرة الرسمية','Opens the official tree','درخت رسمی را باز می‌کند'),ok:typeof qrOpen==='function',f:function(){go(function(){qrOpen('app')})}},
       {ic:'i-print',t:T('ملف الطباعة (PDF)','Print file (PDF)','فایل چاپ (PDF)'),s:T('الشجرة بمقاس المتر للمطبعة','The tree at one-metre size for the print shop','درخت در اندازهٔ یک متر'),ok:typeof prnOpen==='function',net:true,f:function(){go(prnOpen)}},
+      {ic:'i-book',t:T('كتاب سِيَر العبدالله (PDF)','The life-stories book (PDF)','کتاب زندگی‌نامه‌ها (PDF)'),s:T('سِيَر أفراد العائلة للقراءة والطباعة','The family’s life stories to read and print','زندگی‌نامه‌ها برای خواندن و چاپ'),ok:typeof sybOpen==='function',net:true,f:function(){go(sybOpen)}},
       {ic:'i-path',t:T('مسار المعِد على الشجرة','The author’s path on the tree','مسیر تهیه‌کننده روی درخت'),s:T('من الجدّ الأعلى إليه','From the first forefather to him','از نیای نخست تا او'),ok:AUTHOR>=0,f:function(){showAuthor()}},
       {ic:'i-share',t:T('شارك المنصة','Share the platform','اشتراک‌گذاری'),s:T('أرسلها إلى فرد من العائلة','Send it to a family member','برای یکی از خانواده'),ok:!!$('#bShare'),f:function(){go(function(){var b=$('#bShare');if(b)b.click()})}},
       {ic:'i-save',t:T('نسخة احتياطية','Backup','پشتیبان'),s:T('ملف بما حفظتَه أنت في هذا المتصفح','A file of what you saved in this browser','فایل آنچه ذخیره کرده‌اید'),ok:true,f:function(){doBackup()}}
@@ -59291,7 +59375,7 @@ mmBuild=function(){
    '1.6':['من له أكثر من زوجة ومن أبناؤه','Men with more than one wife, and their children','زوجات أبناء تعدد زواج زوجة','L','wives'],
    '1.2':['المصاهرات بين الفروع على الشجرة','Marriages between branches, drawn on the tree','مصاهرات مصاهرة زواج بين الفروع نسايب أصهار ارتباط','L','marr'],
    '1.3':['العائلات التي تنتمي إليها الزوجات','The families the wives come from','عائلات مصاهرة زوجات أصل الزوجة نسب الزوجات','L','inlaw'],
-   '2.4':['روايات عن أصل اللقب ومعناه','Accounts of the surname\'s origin and meaning','لقب ناصر أصل معنى سبب التسمية العبدالله','L','surname'],
+   '2.4':['اللقب نسبةً إلى الجدّ الأكبر عبد الله','The name comes from the eldest forefather, Abdullah','لقب ناصر أصل معنى سبب التسمية العبدالله الجد الأكبر','L','surname'],
    '0.6':['الشجرة تنمو جيلاً بعد جيل','The tree growing generation by generation','عبر الزمن تاريخ سنين نمو تطور شريط زمني','L','time'],
    '1.5':['ميسان حسب ما يُقال · قيد الدراسة والبحث','Maysan, as it is said · under study and research','هجرة العبدالله البحرين العراق ميسان قيد الدراسة والبحث کوچ','L','road'],
    '1.4':['عوائل هاجرت من البحرين إلى البصرة','Families who moved from Bahrain to Basra','عوائل البحرين البصرة هجرة بحرين ثلاثة قرون','L',''],
