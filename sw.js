@@ -1,8 +1,23 @@
 /* Al-Abdullah family platform · the page's worker · build 390 (the update by differences)
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 394, CACHE = 'nsr-page', PAGE_N = 37017436;   /* PAGE_N: the length of the page of this build, for the count below */
-self.addEventListener('install', function (e) { self.skipWaiting(); });
+var B = 396, CACHE = 'nsr-page', PAGE_N = 37031264;   /* PAGE_N: the length of the page of this build, for the count below */
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  /* build 394 · the first install keeps a copy of the page (the browser's own copy of the opening is used when it still has it), so that the first opening from the icon is not a second
+     full download. It only runs when no copy is kept; an update of this file later leaves the kept copy alone (the page's own update replaces it). It is given two minutes at most. */
+  e.waitUntil(Promise.race([
+    caches.open(CACHE).then(function (c) {
+      return c.match('./index.html').then(function (hit) {
+        if (hit) return;
+        return fetch('./index.html', { cache: 'force-cache' }).then(function (res) {
+          if (res && res.ok && res.type === 'basic' && !res.redirected) return c.put('./index.html', res);
+        });
+      });
+    }).catch(function () {}),
+    new Promise(function (r) { setTimeout(r, 120000); })
+  ]));
+});
 self.addEventListener('activate', function (e) {
   /* build 385 · the one-time recovery of build 374 (clear the kept page and the staged update) ran at EVERY activation, i.e. with every build, because this file changes with every build:
      each update threw away the page that had just been brought and the staged next build, and the first opening afterwards had to download the whole page again over the network.
