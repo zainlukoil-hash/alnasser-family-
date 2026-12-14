@@ -1,7 +1,7 @@
-/* Al-Abdullah family platform · the page's worker · build 346
+/* Al-Abdullah family platform · the page's worker · build 390 (the update by differences)
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 390, CACHE = 'nsr-page', PAGE_N = 36994451;   /* PAGE_N: the length of the page of this build, for the count below */
+var B = 392, CACHE = 'nsr-page', PAGE_N = 37001254;   /* PAGE_N: the length of the page of this build, for the count below */
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   /* build 385 · the one-time recovery of build 374 (clear the kept page and the staged update) ran at EVERY activation, i.e. with every build, because this file changes with every build:
@@ -28,6 +28,24 @@ function metered(res) {
     });
     return new Response(rs, { status: res.status, statusText: res.statusText, headers: { 'content-type': res.headers.get('content-type') || 'text/html; charset=utf-8' } });
   } catch (e) { return res; }
+}
+/* build 390 · the recovery copy. When a new page is put in place, the page it replaces is kept whole («index.html.prev») and a marker is written («index.html.upd»: build, openings).
+   The new page tells «afia-ok» a few seconds after it has loaded without an error of its own (see the page's head); that clears both. A page that has not said so after two openings is
+   replaced, at the third, by the kept copy: the person gets the working build back without doing anything. */
+var PREVK = './index.html.prev', MARKK = './index.html.upd';
+function guard(c, cached) {
+  if (!cached) return Promise.resolve(cached);
+  return c.match(MARKK).then(function (mk) {
+    if (!mk) return cached;
+    return mk.json().then(function (m) {
+      m.n = (m.n | 0) + 1;
+      if (m.n <= 2) return c.put(MARKK, new Response(JSON.stringify(m))).then(function () { return cached; });
+      return c.match(PREVK).then(function (pv) {
+        if (!pv) return c.delete(MARKK).then(function () { return cached; });
+        return c.put('./index.html', pv.clone()).then(function () { return c.delete(MARKK); }).then(function () { return c.delete(PREVK); }).then(function () { return pv; });
+      });
+    });
+  }).catch(function () { return cached; });
 }
 self.addEventListener('fetch', function (e) {
   var r = e.request;
@@ -58,12 +76,12 @@ self.addEventListener('fetch', function (e) {
   var fin, finished = new Promise(function (res) { fin = res; });
   e.waitUntil(finished);
   e.respondWith(
-    caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).catch(function () { return null; }).then(function (cached) {
+    caches.open(CACHE).then(function (c) { return c.match('./index.html').then(function (cached) { return guard(c, cached); }); }).catch(function () { return null; }).then(function (cached) {
       if (cached && !forced) { fin(); return cached; }
       return fetch(r).then(function (res) {
         if (res && res.ok && res.type === 'basic' && !res.redirected) {
           var cp = res.clone();
-          caches.open(CACHE).then(function (c) { return c.put('./index.html', cp); }).catch(function () {}).then(function () { fin(); });
+          caches.open(CACHE).then(function (c) { return c.put('./index.html', cp).then(function () { return Promise.all([c.delete(MARKK), c.delete(PREVK)]); }); }).catch(function () {}).then(function () { fin(); });
         } else fin();
         return (res && res.ok && res.type === 'basic') ? metered(res) : res;
       }, function (err) { fin(); if (cached) return cached; throw err; });
@@ -76,6 +94,14 @@ self.addEventListener('message', function (e) {
   var d = e.data || {}, src = e.source;
   function say(m) { try { if (src) src.postMessage(m); } catch (x) {} }
   if (d.type === 'afia-ping') { say({ type: 'afia-pong', b: B }); return; }
+  if (d.type === 'afia-ok') {   /* build 390 · the new page works: the marker and the recovery copy are no longer needed */
+    e.waitUntil(caches.open(CACHE).then(function (c) {
+      return c.match(MARKK).then(function (mk) { return mk ? mk.json() : null; }).then(function (m) {
+        if (m && m.b === d.b) return Promise.all([c.delete(MARKK), c.delete(PREVK)]);
+      });
+    }).catch(function () {}));
+    return;
+  }
   if (d.type === 'afia-refresh') e.waitUntil(pull(d, say));
 });
 /* build 292 · the update brings the picture/sound files that this device lacks together with the new page (before it says «ready»), so the restart is immediate.
@@ -131,38 +157,131 @@ function pkFetch1(C, it, tick) {
     })();
   });
 }
+/* build 390 · the update by differences. latest.json «d» describes d<B>.gz: the page WITHOUT the photos' text (gzip). The photos (afblobs, 28 MB) have not changed since they were put in, so this
+   device already has them inside the page it keeps. They are found there (the opening tag, then the length, the closing tag and the sha256 published in «d» must all agree),
+   and the new page is built from the new shell and those photos. Every number is checked before the new page is used; anything that does not fit gives null, and the whole page is brought as before. */
+var TAGB = (function () { var s = '<script id="afblobs" type="text/plain">', a = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; })();
+function findBytes(buf, pat, from) {
+  var n = pat.length, last = buf.length - n, p0 = pat[0], i, k;
+  for (i = from || 0; i <= last; i++) {
+    if (buf[i] !== p0) continue;
+    k = 1; while (k < n && buf[i + k] === pat[k]) k++;
+    if (k === n) return i;
+  }
+  return -1;
+}
+function hex(buf) { var a = new Uint8Array(buf), s = '', i; for (i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
+function sha256hex(buf) { return crypto.subtle.digest('SHA-256', buf).then(hex); }
+function okDelta(D, b) {
+  return !!D && typeof D === 'object' && typeof D.f === 'string' && D.f === 'd' + b + '.gz' && D.n > 0 && D.z > 0 && D.s > 0 && D.s < D.z && D.bl > 1000000 && D.pl === D.z + D.bl &&
+    /^[0-9a-f]{64}$/.test(D.zs || '') && /^[0-9a-f]{64}$/.test(D.bh || '');
+}
+function tryDelta(j, onMode, onBytes, onVerify) {
+  var D = j && j.d;
+  if (!okDelta(D, j && j.b) || !self.DecompressionStream || !self.caches || !self.crypto || !crypto.subtle || !self.Blob || !Blob.prototype.stream) return Promise.resolve(null);
+  var base = null;
+  return caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (r) { return r ? r.blob() : null; }).then(function (old) {
+    if (!old || old.size < D.bl + 1000000) return null;
+    return old.slice(0, Math.min(old.size, 16 * 1048576)).arrayBuffer().then(function (ab) {
+      var i = findBytes(new Uint8Array(ab), TAGB, 0);
+      if (i < 0) return null;
+      var os = i + TAGB.length, seg = old.slice(os, os + D.bl);
+      if (seg.size !== D.bl) return null;
+      return old.slice(os + D.bl, os + D.bl + 9).text().then(function (t) {
+        if (t !== '</script>') return null;
+        return seg.arrayBuffer().then(sha256hex).then(function (h) { return h === D.bh ? { seg: seg } : null; });
+      });
+    });
+  }).then(function (b0) {
+    if (!b0) return null;
+    base = b0; onMode(D.n);
+    return fetch('./' + D.f, { cache: 'reload' }).then(function (res) {
+      if (!res.ok || !res.body || !res.body.getReader) throw new Error('http');
+      var rd = res.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (v) {
+          if (v.done) return new Blob(parts);
+          parts.push(v.value); onBytes(v.value.length);
+          return pump();
+        });
+      })();
+    }).then(function (gz) {
+      if (gz.size !== D.n) throw new Error('dsize');
+      onVerify();
+      return new Response(gz.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    }).then(function (sh) {
+      if (sh.byteLength !== D.z) throw new Error('zsize');
+      return sha256hex(sh).then(function (h) {
+        if (h !== D.zs) throw new Error('zhash');
+        var u = new Uint8Array(sh);
+        return new Blob([u.subarray(0, D.s), base.seg, u.subarray(D.s)], { type: 'text/html; charset=utf-8' });
+      });
+    });
+  }).then(function (blob) {
+    if (blob && blob.size !== D.pl) throw new Error('psize');
+    return blob;
+  }).catch(function () { onMode(0); return null; });
+}
+/* the new page is put in place: the page it replaces is kept first (complete), then the marker, then the page */
+function keep(blob, b) {
+  return caches.open(CACHE).then(function (c) {
+    return c.match('./index.html').then(function (old) {
+      return (old ? c.put(PREVK, old) : c.delete(PREVK)).catch(function () {});
+    }).then(function () { return c.put(MARKK, new Response(JSON.stringify({ b: b, n: 0, t: Date.now() }))); })
+      .then(function () { return c.put('./index.html', new Response(blob, { headers: { 'content-type': 'text/html; charset=utf-8' } })); });
+  });
+}
 function pull(d, say) {
-  var pageGot = 0, chunkGot = 0, tot = d.size || 0, last = 0, C = null, todo = [];
-  function prog(force) {
+  d.size = (isFinite(+d.size) && +d.size > 0) ? +d.size : 0;   /* the page may send the check sum (text) in place of the size: only a real number is a size */
+  var pageGot = 0, chunkGot = 0, tot = d.size || 0, last = 0, C = null, todo = [], mode = 'full', mediaTot = 0, t0 = Date.now(), J = null;
+  function prog(force, phase) {
     var n = Date.now();
-    if (force || n - last > 200) { last = n; say({ type: 'afia-prog', got: pageGot + chunkGot, tot: tot }); }
+    if (force || n - last > 200) {
+      last = n;
+      var m = { type: 'afia-prog', got: pageGot + chunkGot, tot: tot, mode: mode };
+      if (mode === 'delta') {
+        m.full = d.size || 0;
+        var el = (n - t0) / 1000;
+        if (el > 1.5 && pageGot > 0) m.eta = Math.max(0, (tot - pageGot - chunkGot) / ((pageGot + chunkGot) / el));
+      }
+      if (phase) m.phase = phase;
+      say(m);
+    }
   }
   /* 1. what does this device lack? (a small file; if anything is unclear nothing is brought here and the lock page does it) */
   return fetch('latest.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (j) {
-    var L = (j && j.b === d.build && j.k) ? pkParse(j.k) : [];
+    J = (j && j.b === d.build) ? j : null;
+    if (J && J.d && J.d.pl) d.size = J.d.pl; else if (J && J.n) d.size = J.n;   /* the size of the whole page, for the percentage and for «instead of N MB» */
+    var L = (J && J.k) ? pkParse(J.k) : [];
     if (!L.length || !self.caches || !self.crypto || !crypto.subtle) return;
     return caches.open(PKC).then(function (c) { C = c; return pkMissing(c, L); }).then(function (m) {
-      todo = m; tot = (d.size || 0) + m.reduce(function (a, it) { return a + it.x.z; }, 0);
-    }).catch(function () { todo = []; C = null; });
+      todo = m; mediaTot = m.reduce(function (a, it) { return a + it.x.z; }, 0); tot = (d.size || 0) + mediaTot;
+    }).catch(function () { todo = []; C = null; mediaTot = 0; tot = d.size || 0; });
   }).then(function () {
-    /* 2. the new page */
-    return fetch('./index.html', { cache: 'reload' });
-  }).then(function (res) {
-    if (!res || !res.ok) throw 'http ' + (res && res.status);
-    var rd = res.body && res.body.getReader ? res.body.getReader() : null, parts = [];
-    if (!rd) return res.blob();
-    return (function pump() {
-      return rd.read().then(function (x) {
-        if (x.done) return new Blob(parts, { type: 'text/html; charset=utf-8' });
-        parts.push(x.value); pageGot += x.value.length; prog(false);
-        return pump();
-      });
-    })();
+    /* 2. the new page: by differences when it can be, else the whole page */
+    t0 = Date.now();
+    return tryDelta(J, function (n) {
+      if (n) { mode = 'delta'; tot = n + mediaTot; pageGot = 0; t0 = Date.now(); }
+      else { mode = 'full'; tot = (d.size || 0) + mediaTot; pageGot = 0; }
+    }, function (n) { pageGot += n; prog(false); }, function () { prog(true, 'verify'); });
+  }).then(function (dblob) {
+    if (dblob) return dblob;
+    mode = 'full'; t0 = Date.now();
+    return fetch('./index.html', { cache: 'reload' }).then(function (res) {
+      if (!res || !res.ok) throw 'http ' + (res && res.status);
+      var rd = res.body && res.body.getReader ? res.body.getReader() : null, parts = [];
+      if (!rd) return res.blob();
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: 'text/html; charset=utf-8' });
+          parts.push(x.value); pageGot += x.value.length; prog(false);
+          return pump();
+        });
+      })();
+    });
   }).then(function (blob) {
     if (!blob || blob.size < 1000000) throw 'short';
-    return caches.open(CACHE).then(function (c) {
-      return c.put('./index.html', new Response(blob, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
-    });
+    return keep(blob, d.build);
   }).then(function () {
     /* 3. the files the new page needs and this device lacks (one by one; a failure here is only skipped) */
     if (!C || !todo.length) return;
