@@ -10825,7 +10825,7 @@ window.__nsrLD=(function(){
     var lastF=0;window.__nsrDL=function(f){try{if(fin||!ctl||!(f>lastF))return;lastF=f;ev=now();if(f===1||!window.__nsrLog.length||window.__nsrLog.length<400)window.__nsrLog.push(['dl',Math.round(ev),Math.round(f*100)]);ctl.set(0.06+0.56*f,'dl')}catch(x){}};
     try{if(window.BroadcastChannel&&ctl){window.__nsrBc=new BroadcastChannel('nsr-load');window.__nsrBc.onmessage=function(e){try{var d=e.data;if(d&&d.t==='load'&&d.n>0)window.__nsrDL(Math.min(1,d.got/d.n))}catch(x){}}}}catch(e){}
     /* Build 387 · while a big block is still arriving, what the browser has already read of it is the progress: the text grows inside its script element as the bytes come */
-    var PL={ap:['appjs',4314317,0.25,0.4],af:['afblobs',27994177,0.4,0.62]},plT=0;
+    var PL={ap:['appjs',4326403,0.25,0.4],af:['afblobs',27994177,0.4,0.62]},plT=0;
     function plStop(){if(plT){clearInterval(plT);plT=0}}
     function plStart(id){
       var c=PL[id],last=0;plStop();
@@ -10891,7 +10891,7 @@ window.__nsrLD=(function(){
       },2000);
     }
   }catch(e){}
-})();</script><script>(function(){var B=392;
+})();</script><script>(function(){var B=393;
 function runApp(){try{var s=document.getElementById("appjs"),n=document.createElement("script");n.text=s.textContent;document.head.appendChild(n)}catch(e){try{console.error(e)}catch(x){}}}
 window.__nsrRun=runApp;window.__nsrB=B;   /* Build 387: the gate that came early starts the app again through this */
 window.__otaStart=function(E){   /* E: the early look (see the end of this script): it only starts a staged build; with nothing staged it does nothing and the normal start goes on */
@@ -18236,6 +18236,7 @@ function layoutEN(i){
 }
 function buildEN(){
   if(enBuilt)return;enBuilt=true;
+  try{window.__nsrLeafRestore&&window.__nsrLeafRestore()}catch(e){}
   for(var i=0;i<G.length;i++){
     var g=G[i];if(!g)continue;
     var shown=g.getAttribute('display')!=='none',L=null;
@@ -18351,7 +18352,7 @@ function emFit(L){
   });
 }
 function setTreeLang(){
-  var apply=function(){treeLang(LANG);lgLang();tgFit();rimLayout();if(started&&typeof cull==='function')cull()};
+  var apply=function(){treeLang(LANG);lgLang();tgFit();rimLayout();if(started&&typeof cull==='function')cull();try{window.__nsrLeafNudge&&window.__nsrLeafNudge()}catch(e){}};
   if(LANG==='en'&&!enBuilt&&document.fonts&&document.fonts.load){
     document.fonts.load("700 20px Gelasio").then(apply,apply);
   }else apply();
@@ -20699,10 +20700,10 @@ var SPIN={a:0,w:0,wT:0,lv:0,on:false,go:false,settling:false,raf:0,t:0,own:false
 var SPIN_SPEED=[0,40,90,165,270,420,620];
 var SPIN_C={x:1075,y:1075};
 function emHit(p){
-  var dx=p.x-1075,dy=p.y-1988;
+  var dx=p.x-1075,dy=p.y-(1988-(window.__nsrBUP||0));
   if(dx*dx+dy*dy<=68*68)return 'star';
-  if(p.x>=923&&p.x<=1227&&p.y>=2145&&p.y<=2187)return 'credit';
-  if(p.x>=890&&p.x<=1260&&p.y>=2080&&p.y<=2192)return 'title';
+  if(p.x>=923&&p.x<=1227&&p.y>=2145-(window.__nsrBUP||0)&&p.y<=2187-(window.__nsrBUP||0))return 'credit';
+  if(p.x>=890&&p.x<=1260&&p.y>=2080-(window.__nsrBUP||0)&&p.y<=2192-(window.__nsrBUP||0))return 'title';
   return '';
 }
 function emblemTap(lx,ly){
@@ -20750,7 +20751,7 @@ function ringMake(){
   for(var i=0;i<6;i++){
     var a0=-Math.PI/2+i*Math.PI/3+.09,a1=a0+Math.PI/3-.18,R=64,
         p=document.createElementNS('http://www.w3.org/2000/svg','path');
-    p.setAttribute('d','M'+(1075+R*Math.cos(a0)).toFixed(2)+' '+(1988+R*Math.sin(a0)).toFixed(2)+'A'+R+' '+R+' 0 0 1 '+(1075+R*Math.cos(a1)).toFixed(2)+' '+(1988+R*Math.sin(a1)).toFixed(2));
+    p.setAttribute('d','M'+(1075+R*Math.cos(a0)).toFixed(2)+' '+((1988-(window.__nsrBUP||0))+R*Math.sin(a0)).toFixed(2)+'A'+R+' '+R+' 0 0 1 '+(1075+R*Math.cos(a1)).toFixed(2)+' '+((1988-(window.__nsrBUP||0))+R*Math.sin(a1)).toFixed(2));
     p.setAttribute('class','em-s-gl');p.setAttribute('fill','none');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linecap','round');p.setAttribute('opacity','0');
     g.appendChild(p);
   }
@@ -21303,6 +21304,7 @@ function applySize(id){
     FS[i]=b.fs*ki*tb*b.u;
   });
   try{cull()}catch(e){}
+  try{window.__nsrLeafNudge&&window.__nsrLeafNudge()}catch(e){}
 }
 function initSize(){indexGroupsOnce();applySize(szId())}   /* build 131: the upright mode also checks every name, so it always runs */
 function indexGroupsOnce(){if(!G.length)indexGroups()}
@@ -41713,7 +41715,7 @@ function nsdSearch(v){
    and the original runs again. The update travels ENCRYPTED (ChaCha20, sealed with HMAC-SHA256) with a key that only the sent copies carry, so
    the update address shows nothing readable to anyone who does not hold a copy. Nothing is sent anywhere; the page only reads.
    ===================================================================== */
-var OTA={b:392,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
+var OTA={b:393,v:'1',u:'https://zainlukoil-hash.github.io/alnasser-family-/',k:'Dlm4EXpVXBTVbFK4qjrqunWLtcA7gkn53XkSgZA/2Xk=',st:0,pc:0,msg:'',busy:false,last:0,blob:null,j:null};
 try{if(/(^|[#&])dev(\b|=)/.test(location.hash)&&window.__otaBase!=null)OTA.u=window.__otaBase}catch(e){}
 function otaB64(s){var b=atob(s),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 /* ---- SHA-256 (streaming) and HMAC ---- */
@@ -43825,6 +43827,7 @@ function ldSet(m){
   applySize(szId());
   try{ldFixEN()}catch(e){}
   try{tgFit()}catch(e){}
+  try{window.__nsrLeafNudge&&window.__nsrLeafNudge()}catch(e){}
 }
 function ldName(m){return m==='out'?T('القراءة نحو المركز (من طرف الورقة إلى الجذع) — قد يظهر بعضها مقلوباً','Read toward the middle (from the tip of the leaf to the trunk) — some look upside down','خواندن به سمت مرکز (از نوک برگ به تنه) — بعضی وارونه دیده می‌شوند'):m==='read'?T('منتصبة وسهلة القراءة — الافتراضي','Upright and easy to read — default','ایستاده و آسان برای خواندن — پیش‌فرض'):T('القراءة نحو الطرف (من الجذع إلى طرف الورقة)','Read toward the rim (from the trunk to the tip of the leaf)','خواندن به سمت لبه (از تنه به نوک برگ)')}
 function ldOpen(){
@@ -44175,7 +44178,7 @@ window.__rx={geom:function(){return rimxGeom()},burst:rimxBurst,lit:rimxLit,X:RI
    ===================================================================== */
 var EMX={tm:0,t:0};
 var EMXC=[1075,1988],EMRD=56,EMRB=[910,2080,1240,2170],EMCL=1000;
-function emxGo(){
+function emxGo(){EMXC[1]=1988-(window.__nsrBUP||0);EMRB[1]=2080-(window.__nsrBUP||0);EMRB[3]=2170-(window.__nsrBUP||0);
   var old=document.getElementById('emfx');if(old)old.remove();
   clearTimeout(EMX.tm);EMX.t=Date.now();
   try{buzz(12)}catch(e){}
@@ -49655,7 +49658,7 @@ function bbT(fn,ms){var t=setTimeout(fn,ms);BB.tm.push(t);return t}
 function bbMat(e){try{var l=e.transform.baseVal;return l&&l.numberOfItems?l.consolidate().matrix:null}catch(x){return null}}
 function bbCss(m){return m?'matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].map(function(v){return +v.toFixed(5)}).join(',')+')':'matrix(1,0,0,1,0,0)'}
 function bbRnd(seed){var x=Math.sin(seed*12.9898+78.233)*43758.5453;return x-Math.floor(x)}
-function bbStar(){return {x:1075,y:1988}}
+function bbStar(){return {x:1075,y:1988-(window.__nsrBUP||0)}}
 function bbMsg(a,e,f){try{toast(T(a,e,f))}catch(x){}}
 /* the tree must be in full view before the effect starts: wait for the camera */
 function bbWhenStill(fn,n){
@@ -49819,7 +49822,7 @@ function bbStep3(){
   /* the night: a dark veil behind the branches, with a hole round the star so it stays bright */
   if(!BB.veil){
     var v=svgEl('g',{id:'bbveil','pointer-events':'none'});
-    v.innerHTML='<defs><mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="1075" cy="1988" r="80" fill="#000"/><rect x="904" y="2074" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
+    v.innerHTML='<defs><mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="1075" cy="'+(1988-(window.__nsrBUP||0))+'" r="80" fill="#000"/><rect x="904" y="'+(2074-(window.__nsrBUP||0))+'" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
       +'<rect x="-4000" y="-4000" width="9834" height="9223" fill="#0C1A2A" mask="url(#bbvm)"/>';
     svg.insertBefore(v,fan);BB.veil=v;
     try{BB.ga.push(v.animate([{opacity:0},{opacity:.62}],{duration:slow?1:1000,fill:'forwards'}))}catch(e){}
@@ -50127,7 +50130,7 @@ function bbMakeVeil(){
   var fan=$('#fan',svg);if(!fan)return null;
   var v=svgEl('g',{id:'bbveil','pointer-events':'none'});
   v.innerHTML='<defs><radialGradient id="bbvg" gradientUnits="userSpaceOnUse" cx="1075" cy="1075" r="1600"><stop offset="0" stop-color="#1D3955"/><stop offset=".5" stop-color="#0E1D2E"/><stop offset="1" stop-color="#050B14"/></radialGradient>'
-    +'<mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="1075" cy="1988" r="80" fill="#000"/><rect x="904" y="2074" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
+    +'<mask id="bbvm" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9834" height="9223"><rect x="-4000" y="-4000" width="9834" height="9223" fill="#fff"/><circle cx="1075" cy="'+(1988-(window.__nsrBUP||0))+'" r="80" fill="#000"/><rect x="904" y="'+(2074-(window.__nsrBUP||0))+'" width="342" height="102" rx="30" fill="#000"/></mask></defs>'
     +'<rect x="-4000" y="-4000" width="9834" height="9223" fill="url(#bbvg)" mask="url(#bbvm)"/>';
   v.style.opacity='0';
   svg.insertBefore(v,fan);BB.veil=v;
@@ -52779,7 +52782,149 @@ FAD['ابدأ مباشرة، أو اختر الجهاز الذي تفتح منه
 try{__nsrP('b1')}catch(e){}
 initI18n();applyLang();
 try{__nsrP('b2')}catch(e){}
-indexGroups();stripDates();applyUserDead();rimBuild();rimLayout();emFit(treeL);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){tgFit();rimLayout();emFit(treeL)});
+/* build 393: the trunk inside the ring.
+   The print copy of the tree shows the trunk inside the circle: the emblem with its plate, the mound and the shadows are lifted by K, and the trunk is shortened by the same distance.
+   The platform now draws it the same way. At start-up, once, the numbers of those few shapes are rewritten (the saved drawing of the tree is not changed), so that everything that reads them
+   (the opening light, the glow on the trunk, the journey, the emblem effects, the taps on the emblem) sees the new places. Any failure leaves the original drawing as it was. */
+try{(function(){
+  var K=211,s=document.getElementById('tree'),tr=document.getElementById('trunk'),emb=document.getElementById('emb');
+  if(!s||!tr||!emb||s.getAttribute('data-bup'))return;
+  var tb=tr.getBBox(),L=tb.y+tb.height-1075;
+  if(!(L>600&&L<1300))return;                                   /* not the drawing this was made for */
+  var sc=(L-K)/L,Y0=1075,ops=[];
+  var fS=function(v,rel){return rel?v*sc:Y0+sc*(v-Y0)},fT=function(v,rel){return rel?v:v-K};
+  /* a path's numbers, mapped one by one (M L H V C S Q T Z, upper or lower case; arcs are refused) */
+  function map(d,f){
+    var tk=d&&d.match(/[MmLlHhVvCcSsQqTtZzAa]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g),ar={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,Z:0},i=0,c='',o=[],first=true;
+    if(!tk||!tk.length)return null;
+    while(i<tk.length){
+      if(/[A-Za-z]/.test(tk[i])){c=tk[i++];if(c==='A'||c==='a')return null;o.push(c);if(c==='Z'||c==='z')continue}
+      var u=c.toUpperCase(),rel=c!==u,k=ar[u];
+      if(k===undefined||k===0||i+k>tk.length)return null;
+      for(var j=0;j<k;j++){
+        var v=+tk[i++];if(isNaN(v))return null;
+        var isY=(u==='V')||(u!=='H'&&j%2===1);
+        if(isY)v=f(v,rel&&!(first&&c==='m'));
+        o.push(String(+v.toFixed(2)));
+      }
+      first=false;
+    }
+    return o.join(' ');
+  }
+  [].forEach.call(tr.querySelectorAll('path'),function(p){var n=map(p.getAttribute('d'),fS);if(n===null)throw 1;ops.push([p,'d',n])});
+  [].forEach.call(s.children,function(e){
+    var tg=e.tagName.toLowerCase(),cl=e.getAttribute('class')||'';
+    if(e===emb||e===tr||!(tg==='ellipse'||cl==='nsmound'))return;
+    var b=e.getBBox();if(!(b.y>1900&&b.width>600&&b.width<1100))return;
+    if(tg==='ellipse')ops.push([e,'cy',String(+(+e.getAttribute('cy')-K).toFixed(2))]);
+    else{var n=map(e.getAttribute('d'),fT);if(n===null)throw 2;ops.push([e,'d',n])}
+  });
+  [].forEach.call(emb.children,function(e){
+    var tg=e.tagName.toLowerCase(),n;
+    if(tg==='defs'){[].forEach.call(e.querySelectorAll('rect'),function(r){if(r.hasAttribute('y'))ops.push([r,'y',String(+(+r.getAttribute('y')-K).toFixed(2))])});return}
+    if(tg==='circle'||tg==='ellipse')ops.push([e,'cy',String(+(+e.getAttribute('cy')-K).toFixed(2))]);
+    else if(tg==='text'||tg==='rect')ops.push([e,'y',String(+(+e.getAttribute('y')-K).toFixed(2))]);
+    else if(tg==='path'){n=map(e.getAttribute('d'),fT);if(n===null)throw 3;ops.push([e,'d',n])}
+    else if(tg==='g'){var m=/^translate\(\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*\)$/.exec(e.getAttribute('transform')||'');if(!m)throw 4;ops.push([e,'transform','translate('+m[1]+' '+String(+(+m[2]-K).toFixed(2))+')'])}
+    else throw 5;
+  });
+  for(var q=0;q<ops.length;q++)if(/NaN|undefined/.test(ops[q][2]))throw 6;
+  ops.forEach(function(o){o[0].setAttribute(o[1],o[2])});
+  s.setAttribute('data-bup',String(K));window.__nsrBUP=K;
+}())}catch(e){window.__nsrBUP=0}
+/* build 393: the names of the leaves stay off the petals.
+   A leaf is a flower at its inner end and a pill with the name along it (the name that is shown: in English the other language's text is only hidden, so it is skipped when measuring). The pill used to start under the petals, so the first letters of a name could touch or pass the flower (the print copy never showed this: its names were moved away from the
+   flowers). Now each name is moved a little outward, away from its flower, and the pill grows by the same distance, so the flower stays clear of the letters and the name keeps its place inside the pill. Nothing is stored: the numbers are worked out from
+   what is drawn at that moment, and again after every change of the size, the language or the reading direction (the pill's own first outline is kept in data-d0 and the name's added shift in data-nz, so a second run never adds up).
+   The share of the petals kept clear is .9 of their radius plus .5, the largest move is 9, and no tip goes past the ring (radius 878). Any failure leaves the leaves as the app drew them. */
+/* the app lays out the English names from the first, unchanged outline of each pill and from the Arabic names' own transforms, so just before it does that everything we changed is put back */
+window.__nsrLeafRestore=function(){
+  try{
+    var s=document.getElementById('tree');if(!s)return;
+    [].forEach.call(s.querySelectorAll('g.p.l'),function(g){
+      var cs=g.querySelector('path.cs');
+      if(cs&&cs.hasAttribute('data-d0')&&cs.getAttribute('d')!==cs.getAttribute('data-d0'))cs.setAttribute('d',cs.getAttribute('data-d0'));
+      [].forEach.call(g.querySelectorAll('text[data-nz]'),function(x){
+        var z=x.getAttribute('data-nz'),tr=x.getAttribute('transform')||'';
+        if(z&&tr.indexOf(z)===0){tr=tr.slice(z.length).replace(/^\s+/,'');if(tr)x.setAttribute('transform',tr);else x.removeAttribute('transform')}
+        x.removeAttribute('data-nz');
+      });
+    });
+  }catch(e){}
+};
+window.__nsrLeafNudge=function(){
+  var st={n:0,moved:0,capped:0,med:0,max:0};
+  try{
+    var s=document.getElementById('tree');if(!s||!s.getScreenCTM||!s.createSVGPoint)return st;
+    var sm=s.getScreenCTM();if(!sm||!isFinite(sm.a)||!sm.a)return st;
+    var P={k:.9,gap:.5,cap:9,cap2:16,tm:1.6,rmax:878},sp=s.createSVGPoint(),inv=sm.inverse(),leaves=[].slice.call(s.querySelectorAll('g.p.l')),info=[],sh=[];
+    function toTree(g,x,y){sp.x=x;sp.y=y;var m=g.getScreenCTM();if(!m)return null;var q=sp.matrixTransform(m).matrixTransform(inv);return [q.x,q.y]}
+    /* 1. back to the drawn state: the pill's first outline, the names without our shift; and the far groups shown for a moment so that they can be measured */
+    leaves.forEach(function(g){
+      var cs=g.querySelector('path.cs');if(!cs)return;
+      if(!cs.hasAttribute('data-d0'))cs.setAttribute('data-d0',cs.getAttribute('d'));else if(cs.getAttribute('d')!==cs.getAttribute('data-d0'))cs.setAttribute('d',cs.getAttribute('data-d0'));
+      [].forEach.call(g.querySelectorAll('text[data-nz]'),function(t){
+        var z=t.getAttribute('data-nz'),tr=t.getAttribute('transform')||'';
+        if(z&&tr.indexOf(z)===0){tr=tr.slice(z.length).replace(/^\s+/,'');if(tr)t.setAttribute('transform',tr);else t.removeAttribute('transform')}
+        t.removeAttribute('data-nz');
+      });
+      var o={g:g,cs:cs,disp:g.getAttribute('display'),cls:g.getAttribute('class')};
+      if(o.disp!==null)g.removeAttribute('display');
+      if(o.cls&&/(^|\s)nt(\s|$)/.test(o.cls))g.setAttribute('class',o.cls.replace(/(^|\s)nt(?=\s|$)/g,'').trim());
+      info.push(o);
+    });
+    /* 2. measure every leaf and decide its move (all reads first, no writes) */
+    info.forEach(function(o){
+      var g=o.g,cs=o.cs,t=null,bb=null;
+      [].some.call(g.querySelectorAll('text'),function(x){
+        if(/(^|\s)gb(\s|$)/.test(x.getAttribute('class')||'')||(x.getAttribute('direction')==='ltr'&&x.hasAttribute('data-p')))return false;
+        if(getComputedStyle(x).visibility==='hidden')return false;
+        try{var b=x.getBBox();if(b&&b.width>0.5){t=x;bb=b;return true}}catch(e){}return false});
+      var els=[].slice.call(g.querySelectorAll('ellipse'));
+      if(!t||!els.length)return;
+      st.n++;
+      var M=t.transform.baseVal.numberOfItems?t.transform.baseVal.consolidate().matrix:null;if(!M)M={a:1,b:0,c:0,d:1,e:0,f:0};
+      var sc=Math.hypot(M.a,M.b);if(!sc)return;
+      var tcx=M.a*(bb.x+bb.width/2)+M.c*(bb.y+bb.height/2)+M.e,tcy=M.b*(bb.x+bb.width/2)+M.d*(bb.y+bb.height/2)+M.f;
+      var fx=0,fy=0;els.forEach(function(e){fx+=+e.getAttribute('cx');fy+=+e.getAttribute('cy')});fx/=els.length;fy/=els.length;
+      var rf=0;els.forEach(function(e){rf=Math.max(rf,Math.hypot(+e.getAttribute('cx')-fx,+e.getAttribute('cy')-fy)+Math.max(+e.getAttribute('rx'),+e.getAttribute('ry')))});
+      /* the pill: its first outline is a closed chain of short steps and one long one; walk it to find its far end along the axis */
+      var d0=cs.getAttribute('data-d0'),hm=d0.match(/^M([-\d.]+) ([-\d.]+)l?/);if(!hm)return;
+      var head=hm[0],body=d0.slice(head.length),re=/([-\d.]+) ([-\d.]+)/g,best=null,m,px=+hm[1],py=+hm[2],sx=0,sy=0,pts=[[px,py]];
+      while((m=re.exec(body))){var pr={i:m.index,len:m[0].length,x:+m[1],y:+m[2]};if(!best||Math.hypot(pr.x,pr.y)>Math.hypot(best.x,best.y))best=pr;px+=pr.x;py+=pr.y;pts.push([px,py])}
+      if(!best||Math.hypot(best.x,best.y)<6||pts.length<8)return;
+      var cx0=0,cy0=0;pts.forEach(function(q){cx0+=q[0];cy0+=q[1]});cx0/=pts.length;cy0/=pts.length;
+      var u=[cx0-fx,cy0-fy],ul=Math.hypot(u[0],u[1])||1;u=[u[0]/ul,u[1]/ul];
+      var farV=pts[0],farP=-1e9;pts.forEach(function(q){var pj=q[0]*u[0]+q[1]*u[1];if(pj>farP){farP=pj;farV=q}});
+      var L=bb.width*sc,tp=tcx*u[0]+tcy*u[1],near=tp-L/2,fp=fx*u[0]+fy*u[1];
+      var need=fp+P.k*rf+P.gap-near;if(!(need>0.02))return;
+      var shift=Math.min(need,P.cap);
+      /* when the name is wider than its pill (English names often are) the pill also grows enough to hold it, with a small margin at the far end */
+      var m0=farP-(tp+L/2),grow=Math.max(shift,shift+P.tm-m0);grow=Math.min(grow,P.cap2);
+      var far=toTree(g,farV[0],farV[1]),o1=toTree(g,fx,fy),o2=toTree(g,fx+u[0],fy+u[1]);
+      if(!far||!o1||!o2)return;
+      var r0=Math.hypot(far[0]-1075,far[1]-1075),unit=Math.hypot(o2[0]-o1[0],o2[1]-o1[1]),room=(P.rmax-r0)/(unit||1);
+      if(room<grow){grow=Math.max(0,room);shift=Math.min(shift,grow);st.capped++}
+      if(shift<0.02)return;
+      if(grow>shift+0.05)st.grown=(st.grown||0)+1;
+      var sg=(best.x*u[0]+best.y*u[1])>=0?1:-1,nx=best.x+sg*u[0]*grow,ny=best.y+sg*u[1]*grow;
+      o.go={t:t,tr:'translate('+(u[0]*shift).toFixed(3)+' '+(u[1]*shift).toFixed(3)+')',d:head+body.slice(0,best.i)+(+nx.toFixed(2))+' '+(+ny.toFixed(2))+body.slice(best.i+best.len),shift:shift,
+        all:[].filter.call(g.querySelectorAll('text'),function(x){return !/(^|\s)gb(\s|$)/.test(x.getAttribute('class')||'')&&!(x.getAttribute('direction')==='ltr'&&x.hasAttribute('data-p'))})};
+    });
+    /* 3. write the moves, and put the groups back the way the app had them */
+    info.forEach(function(o){
+      if(o.go){
+        o.go.all.forEach(function(x){var cur=x.getAttribute('transform')||'';x.setAttribute('data-nz',o.go.tr);x.setAttribute('transform',o.go.tr+(cur?' '+cur:''))});
+        o.cs.setAttribute('d',o.go.d);st.moved++;sh.push(o.go.shift);
+      }
+      if(o.cls!==null&&o.g.getAttribute('class')!==o.cls)o.g.setAttribute('class',o.cls);
+      if(o.disp!==null)o.g.setAttribute('display',o.disp);
+    });
+    sh.sort(function(a,b){return a-b});if(sh.length){st.med=+sh[sh.length>>1].toFixed(2);st.max=+sh[sh.length-1].toFixed(2)}
+  }catch(e){st.err=String(e&&e.message||e).slice(0,120)}
+  return st;
+};
+indexGroups();stripDates();applyUserDead();rimBuild();rimLayout();emFit(treeL);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){tgFit();rimLayout();emFit(treeL);try{window.__nsrLeafNudge&&window.__nsrLeafNudge()}catch(e){}});
 try{__nsrP('b3')}catch(e){}
 applyTheme(curTheme(),false);initLook();if(typeof initSize==='function')initSize();
 try{__nsrP('b4')}catch(e){}
@@ -52789,6 +52934,7 @@ var saved=store.get('nsr.mode');
 app.dataset.mode=(saved==='desktop'||saved==='mobile')?saved:(innerWidth>=900?'desktop':'mobile');
 lastB={w:B.w,h:B.h,r:rotE};
 started=true;scheduleHide(9000);
+try{window.__nsrLeafNudge&&window.__nsrLeafNudge()}catch(e){}setTimeout(function(){try{window.__nsrLeafNudge&&window.__nsrLeafNudge()}catch(e){}},1200);
 setView({x:fit.x,y:fit.y,w:fit.w,h:fit.h},true);
 if(saved==='desktop'||saved==='mobile'){setTimeout(function(){layout();relayoutView(true)},60);setTimeout(rotHint,1500)}
 /* v18: the choice of device is asked at every opening (the earlier choice is marked), unless the person ticked "do not ask again"; the test hash #dev skips it */
