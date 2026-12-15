@@ -1,7 +1,7 @@
 /* Al-Abdullah family platform · the page's worker · build 390 (the update by differences)
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 406, CACHE = 'nsr-page', PAGE_N = 37211957;   /* PAGE_N: the length of the page of this build, for the count below */
+var B = 407, CACHE = 'nsr-page', PAGE_N = 37231814;   /* PAGE_N: the length of the page of this build, for the count below */
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   /* build 394 · the first install keeps a copy of the page (the browser's own copy of the opening is used when it still has it), so that the first opening from the icon is not a second
