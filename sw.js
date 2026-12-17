@@ -1,7 +1,7 @@
-/* Al-Abdullah family platform · the page's worker · build 390 (the update by differences)
+/* Al-Abdullah family platform · the page's worker · build 411 (the update by a page patch, then by differences, then the whole page; builds 390-409: by differences)
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 410, CACHE = 'nsr-page', PAGE_N = 37237753;   /* PAGE_N: the length of the page of this build, for the count below */
+var B = 412, CACHE = 'nsr-page', PAGE_N = 38218368;   /* PAGE_N: the length of the page of this build, for the count below */
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   /* build 394 · the first install keeps a copy of the page (the browser's own copy of the opening is used when it still has it), so that the first opening from the icon is not a second
@@ -237,6 +237,70 @@ function tryDelta(j, onMode, onBytes, onVerify) {
     return blob;
   }).catch(function () { onMode(0); return null; });
 }
+
+/* preview · the update by a page patch. latest.json «x» describes x<B>.gz: copy/insert operations that turn the page this device keeps (exactly the previous preview build) into the new page.
+   The kept page must have the length and the sha256 published in «x»; the patch file, its unpacked form and the rebuilt page are each checked by length and sha256. Anything that does not
+   fit gives null and the update goes on as before (the page without the photos, d<B>.gz, then the whole page). */
+function okPatch(X, b) {
+  return !!X && typeof X === 'object' && X.f === 'x' + b + '.gz' && X.n > 0 && X.z > 8 && X.ol > 1000000 && X.nl > 1000000 &&
+    /^[0-9a-f]{64}$/.test(X.zs || '') && /^[0-9a-f]{64}$/.test(X.oh || '') && /^[0-9a-f]{64}$/.test(X.nh || '');
+}
+function alreadyKept(j, b) {   /* the page this device keeps already IS the wanted page (a second ask for the same build): nothing is downloaded again */
+  var X = j && j.x;
+  if (!okPatch(X, b) || !self.caches || !self.crypto || !crypto.subtle) return Promise.resolve(false);
+  return caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (r) { return r ? r.arrayBuffer() : null; }).then(function (buf) {
+    if (!buf || buf.byteLength !== X.nl) return false;
+    return sha256hex(buf).then(function (h) { return h === X.nh; });
+  }).catch(function () { return false; });
+}
+function tryPatch(j, onMode, onBytes, onVerify) {
+  var X = j && j.x;
+  if (!okPatch(X, j && j.b) || !self.DecompressionStream || !self.caches || !self.crypto || !crypto.subtle || !self.Blob || !Blob.prototype.stream) return Promise.resolve(null);
+  var old = null;
+  return caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (r) { return r ? r.blob() : null; }).then(function (o) {
+    if (!o || o.size !== X.ol) return null;
+    return o.arrayBuffer().then(sha256hex).then(function (h) { return h === X.oh ? o : null; });
+  }).then(function (o) {
+    if (!o) return null;
+    old = o; onMode(X.n);
+    return fetch('./' + X.f, { cache: 'reload' }).then(function (res) {
+      if (!res.ok || !res.body || !res.body.getReader) throw new Error('http');
+      var rd = res.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (v) {
+          if (v.done) return new Blob(parts);
+          parts.push(v.value); onBytes(v.value.length);
+          return pump();
+        });
+      })();
+    }).then(function (gz) {
+      if (gz.size !== X.n) throw new Error('xsize');
+      onVerify();
+      return new Response(gz.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    }).then(function (raw) {
+      if (raw.byteLength !== X.z) throw new Error('zsize');
+      return sha256hex(raw).then(function (h) {
+        if (h !== X.zs) throw new Error('zhash');
+        var dv = new DataView(raw), H = dv.getUint32(0, false);
+        if (4 + H > raw.byteLength) throw new Error('hdr');
+        var ops = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(raw, 4, H))).o, u = new Uint8Array(raw), p = 4 + H, parts = [], total = 0, i, op;
+        for (i = 0; i < ops.length; i++) {
+          op = ops[i];
+          if (op[0] === 0) {
+            if (!(op[1] >= 0 && op[2] > 0 && op[1] + op[2] <= old.size)) throw new Error('copy');
+            parts.push(old.slice(op[1], op[1] + op[2])); total += op[2];
+          } else if (op[0] === 1) {
+            if (!(op[1] > 0 && p + op[1] <= raw.byteLength)) throw new Error('ins');
+            parts.push(u.subarray(p, p + op[1])); p += op[1]; total += op[1];
+          } else throw new Error('op');
+        }
+        if (total !== X.nl || p !== raw.byteLength) throw new Error('nlen');
+        var blob = new Blob(parts, { type: 'text/html; charset=utf-8' });
+        return blob.arrayBuffer().then(sha256hex).then(function (h2) { if (h2 !== X.nh) throw new Error('nhash'); return blob; });
+      });
+    });
+  }).catch(function () { onMode(0); return null; });
+}
 /* the new page is put in place: the page it replaces is kept first (complete), then the marker, then the page */
 function keep(blob, b) {
   return caches.open(CACHE).then(function (c) {
@@ -275,10 +339,11 @@ function pull(d, say) {
   }).then(function () {
     /* 2. the new page: by differences when it can be, else the whole page */
     t0 = Date.now();
-    return tryDelta(J, function (n) {
+    var onM = function (n) {
       if (n) { mode = 'delta'; tot = n + mediaTot; pageGot = 0; t0 = Date.now(); }
       else { mode = 'full'; tot = (d.size || 0) + mediaTot; pageGot = 0; }
-    }, function (n) { pageGot += n; prog(false); }, function () { prog(true, 'verify'); });
+    }, onB = function (n) { pageGot += n; prog(false); }, onV = function () { prog(true, 'verify'); };
+    return alreadyKept(J, d.build).then(function (k) { if (k) return 'kept'; return tryPatch(J, onM, onB, onV).then(function (pb) { return pb || tryDelta(J, onM, onB, onV); }); });
   }).then(function (dblob) {
     if (dblob) return dblob;
     mode = 'full'; t0 = Date.now();
@@ -295,6 +360,7 @@ function pull(d, say) {
       })();
     });
   }).then(function (blob) {
+    if (blob === 'kept') return;
     if (!blob || blob.size < 1000000) throw 'short';
     return keep(blob, d.build);
   }).then(function () {
