@@ -1,7 +1,7 @@
-/* Al-Abdullah family platform · the page's worker · build 412 (the update by a page patch, then by differences, then the whole page; builds 390-409: by differences)
+/* Al-Abdullah family platform · the page's worker · build 413 (the update by a page patch, then by differences, then the whole page; builds 390-409: by differences)
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 413, CACHE = 'nsr-page', PAGE_N = 39955684;   /* PAGE_N: the length of the page of this build, for the count below */
+var B = 414, CACHE = 'nsr-page', PAGE_N = 41746083;   /* PAGE_N: the length of the page of this build, for the count below */
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   /* build 394 · the first install keeps a copy of the page (the browser's own copy of the opening is used when it still has it), so that the first opening from the icon is not a second
@@ -93,6 +93,8 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(
     caches.open(CACHE).then(function (c) { return c.match('./index.html').then(function (cached) { return guard(c, cached); }); }).catch(function () { return null; }).then(function (cached) {
       if (cached && !forced) { fin(); return cached; }
+      return (cached ? viaPatch(r) : Promise.resolve(null)).then(function (pb) {
+      if (pb) { fin(); return pb; }
       return fetch(r).then(function (res) {
         if (res && res.ok && res.type === 'basic' && !res.redirected) {
           var cp = res.clone();
@@ -100,6 +102,7 @@ self.addEventListener('fetch', function (e) {
         } else fin();
         return (res && res.ok && res.type === 'basic') ? metered(res) : res;
       }, function (err) { fin(); if (cached) return cached; throw err; });
+      });
     })
   );
 });
@@ -386,3 +389,20 @@ self.addEventListener('notificationclick', function (e) {
     return self.clients.openWindow('./?src=app');
   }));
 });
+
+/* build 413 · the explicit refresh (address with ?b=N) is what the page asks for when it did not use the helper's own update talk (a slow phone wakes the helper late). The page patch is tried FIRST here too
+   (a patch of about 1.5 MB instead of the whole page of about 25 MB on the wire). Anything that does not fit gives null, and the whole page is fetched from the network exactly as before. */
+function viaPatch(r) {
+  var m = /[?&]b=(\d+)/.exec(r.url), b = m ? +m[1] : 0;
+  if (!b || typeof tryPatch !== 'function') return Promise.resolve(null);
+  return fetch('latest.json?_=' + Date.now(), { cache: 'no-store' }).then(function (x) { return x.ok ? x.json() : null; }).then(function (j) {
+    if (!j || j.b !== b) return null;
+    return alreadyKept(j, b).then(function (k) {
+      if (k) return caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (hit) { return hit || null; });
+      return tryPatch(j, function () {}, function () {}, function () {}).then(function (blob) {
+        if (!blob || blob.size < 1000000) return null;
+        return keep(blob, b).then(function () { return new Response(blob, { headers: { 'content-type': 'text/html; charset=utf-8' } }); });
+      });
+    });
+  }).catch(function () { return null; });
+}
