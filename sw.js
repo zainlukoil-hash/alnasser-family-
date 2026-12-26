@@ -1,22 +1,152 @@
-/* Al-Abdullah family platform · the page's worker · build 415 (the update by a page patch, then by differences, then the whole page; builds 390-409: by differences)
+/* Al-Abdullah family platform · the page's worker · build 418 (the update by a page patch, then by differences, then the whole page; builds 390-409: by differences)
    It does three small things: it makes the page installable as an app, it keeps one copy of the page for opening without the internet
    (the page opens from that copy at once; a new build is brought by the page's own update, with a progress bar), and it can tell the phone that a newer build is out. */
-var B = 416, CACHE = 'nsr-page', PAGE_N = 54874828;   /* PAGE_N: the length of the page of this build, for the count below */
+var B = 419, CACHE = 'nsr-page', PAGE_N = 54928842;   /* PAGE_N: the length of the page of this build, for the count below */
+
+/* build 416 · THE KEPT COPY IS MADE IN PIECES, AND SURVIVES A BAD CONNECTION.
+   Before, the page was kept only when ONE whole download of the page (about 50 MB) finished: first the page itself (the worker was registered only after the page had loaded completely) and then a second whole
+   download here, with two minutes to finish. On a connection that drops neither ever finished, so no copy was kept and every opening started the whole download again from the first byte.
+   Now the page is brought here in pieces of 2 MB (byte ranges of the same address), each piece kept when it arrives and retried when it fails, and the work is resumed wherever it stopped (this worker may be
+   stopped by the phone at any moment; the page, and every opening, ask it to go on). When every piece is here the page is put together, checked (the length, and the sha256 published in latest.json when that is
+   for this build; else the two ends of the page) and kept. If the server does not answer byte ranges the page is brought whole, as before, but without the two-minute limit.
+   A page that is already kept is never touched here. */
+var SEEDC = 'nsr-seed', SEEDP = 2097152, seedBusy = null, seedBad = 0;
+/* the gate: the worker is now registered at the first bytes of the page, while the page itself is still coming. So that the two do not fight for the same connection, the copy is not brought before the app
+   has told that it is up (a message), or 20 seconds have passed (a page that is cut, or very slow). A copy already kept never waits. */
+var SEEDGATE = 20000, seedGateRes = null, seedGateP = new Promise(function (r) { seedGateRes = r; });
+function seedOpen() { try { seedGateRes(); } catch (e) {} }
+function seedUrl(i) { return new URL('seed-' + B + '-' + i, self.registration.scope).href; }
+function seedWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function seedFail(why, fatal) { var e = new Error(why); e.fatal = !!fatal; e.why = why; return e; }
+function seedPiece(sc, i, total) {
+  var a = i * SEEDP, z = Math.min(total, a + SEEDP) - 1, tries = 0;
+  function go() {
+    return fetch('./index.html', { headers: { Range: 'bytes=' + a + '-' + z }, cache: 'no-store' }).then(function (res) {
+      if (res.status !== 206) throw seedFail('range', true);
+      if (res.headers.get('content-encoding')) throw seedFail('enc', true);
+      var m = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(res.headers.get('content-range') || '');
+      if (!m || +m[1] !== a || +m[2] !== z) throw seedFail('cr', true);
+      if (+m[3] !== total) throw seedFail('build', true);   /* the address now serves another build: the worker of that build takes over */
+      return res.blob();
+    }).then(function (b) {
+      if (b.size !== z - a + 1) throw seedFail('len');
+      return sc.put(seedUrl(i), new Response(b, { headers: { 'content-type': 'application/octet-stream' } }));
+    }).catch(function (e) {
+      if (e && e.fatal) throw e;
+      if (++tries > 12) throw e;
+      return seedWait(Math.min(20000, 1500 * tries)).then(go);
+    });
+  }
+  return go();
+}
+function seedVerify(blob, total) {
+  return fetch('latest.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
+    var X = j && j.x;
+    if (j && j.b === B - 1 && X && X.nl === total && /^[0-9a-f]{64}$/.test(X.nh || '') && self.crypto && crypto.subtle) {
+      return blob.arrayBuffer().then(sha256hex).then(function (h) { if (h !== X.nh) throw seedFail('hash'); });
+    }
+    return blob.slice(0, 15).text().then(function (h) {
+      if (!/^<!doctype html>/i.test(h)) throw seedFail('head');
+      return blob.slice(blob.size - 16).text().then(function (t) { if (t.indexOf('</html>') < 0) throw seedFail('tail'); });
+    });
+  });
+}
+function seedKeep(blob) {
+  return caches.open(CACHE).then(function (c) {
+    return c.match('./index.html').then(function (hit) {
+      if (hit) return;   /* the page's own update kept a page in the meantime: it is never overwritten here */
+      return c.put('./index.html', new Response(blob, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
+    });
+  });
+}
+function seedDrop(sc) { return sc.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return sc.delete(k); })); }); }
+function seedAssemble(sc, n, total) {
+  var parts = [], i = 0;
+  function get() {
+    if (i >= n) return Promise.resolve();
+    return sc.match(seedUrl(i)).then(function (r) { if (!r) throw seedFail('gone'); return r.blob(); }).then(function (b) { parts.push(b); i++; return get(); });
+  }
+  return get().then(function () {
+    var blob = new Blob(parts, { type: 'text/html; charset=utf-8' });
+    if (blob.size !== total) throw seedFail('size');
+    return seedVerify(blob, total).then(function () { return seedKeep(blob); });
+  }).then(function () { return seedDrop(sc).then(function () { return 'done'; }); }, function (e) {
+    seedBad++;
+    return seedDrop(sc).then(function () { throw e; });   /* the pieces are dropped: the next try starts clean */
+  });
+}
+/* the whole page in ONE answer (the server does not answer byte ranges): it is read as it comes and cut into the same pieces of 2 MB, each kept as soon as it is complete, then put together and checked like the
+   others. (Not «res.blob()»: one blob of 50 MB is refused by some browsers when the device is short of memory or space; the test of this build met exactly that.) */
+function seedWhole(total) {
+  var n = Math.ceil(total / SEEDP);
+  return caches.open(SEEDC).then(function (sc) {
+    return fetch('./index.html', { cache: 'no-store' }).then(function (res) {
+      if (!(res && res.ok && res.type === 'basic' && !res.redirected && res.body)) throw seedFail('http');
+      var rd = res.body.getReader(), rest = new Blob([]), i = 0, got = 0;
+      function put(b) { return sc.put(seedUrl(i++), new Response(b, { headers: { 'content-type': 'application/octet-stream' } })); }
+      function cut() {
+        if (rest.size >= SEEDP && i < n - 1) { var piece = rest.slice(0, SEEDP); rest = rest.slice(SEEDP); return put(piece).then(cut); }
+        return Promise.resolve();
+      }
+      function pump() {
+        return rd.read().then(function (v) {
+          if (v.done) return cut().then(function () { return rest.size ? put(rest) : null; });
+          got += v.value.length; rest = new Blob([rest, v.value]);
+          return cut().then(pump);
+        });
+      }
+      return pump().then(function () { if (got !== total || i !== n) throw seedFail('size'); });
+    }).then(function () { return seedAssemble(sc, n, total); });
+  });
+}
+function seedFromHttpCache(total) {   /* the browser's own copy of the page it has just opened, when it kept one: no network at all */
+  return fetch('./index.html', { cache: 'only-if-cached', mode: 'same-origin' }).then(function (res) {
+    if (!(res && res.ok && res.status === 200)) return null;
+    return res.blob();
+  }).then(function (b) {
+    if (!b || b.size !== total) return null;
+    return seedVerify(b, total).then(function () { return seedKeep(b); }).then(function () { return 'done'; });
+  }).catch(function () { return null; });
+}
+function seedRun() {
+  if (seedBusy) return seedBusy;
+  if (!self.caches || !PAGE_N || seedBad >= 3) return Promise.resolve('off');
+  var total = PAGE_N, n = Math.ceil(total / SEEDP);
+  seedBusy = caches.open(CACHE).then(function (c) { return c.match('./index.html'); }).then(function (hit) {
+    if (hit) return 'have';
+    return Promise.race([seedGateP, seedWait(SEEDGATE)]).then(function () { return seedFromHttpCache(total); }).then(function (r) {
+      if (r) return r;
+      return caches.open(SEEDC).then(function (sc) {
+        return sc.keys().then(function (ks) {
+          var have = {}, stale = [];
+          ks.forEach(function (k) { var m = /seed-(\d+)-(\d+)$/.exec(k.url); if (m && +m[1] === B) have[+m[2]] = 1; else stale.push(k); });
+          return Promise.all(stale.map(function (k) { return sc.delete(k); })).then(function () {
+            var i = 0;
+            function next() {
+              while (i < n && have[i]) i++;
+              if (i >= n) return seedAssemble(sc, n, total);
+              return seedPiece(sc, i, total).then(function () { have[i] = 1; return next(); });
+            }
+            return next();
+          });
+        });
+      });
+    });
+  }).catch(function (e) {
+    if (e && e.fatal) return e.why === 'build' ? 'newer' : 'whole';
+    return 'retry';
+  }).then(function (r) {
+    if (r === 'whole') return seedWhole(total).catch(function () { return 'retry'; });
+    return r;
+  }).then(function (r) { seedBusy = null; return r; });
+  return seedBusy;
+}
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   /* build 394 · the first install keeps a copy of the page (the browser's own copy of the opening is used when it still has it), so that the first opening from the icon is not a second
      full download. It only runs when no copy is kept; an update of this file later leaves the kept copy alone (the page's own update replaces it). It is given two minutes at most. */
-  e.waitUntil(Promise.race([
-    caches.open(CACHE).then(function (c) {
-      return c.match('./index.html').then(function (hit) {
-        if (hit) return;
-        return fetch('./index.html', { cache: 'force-cache' }).then(function (res) {
-          if (res && res.ok && res.type === 'basic' && !res.redirected) return c.put('./index.html', res);
-        });
-      });
-    }).catch(function () {}),
-    new Promise(function (r) { setTimeout(r, 120000); })
-  ]));
+  /* build 416 · the copy is now made in pieces that are resumed (see seedRun): the install only starts it and waits a little; the page and every opening ask the worker to go on */
+  e.waitUntil(Promise.race([seedRun().catch(function () {}), seedWait(15000)]));
 });
 self.addEventListener('activate', function (e) {
   /* build 385 · the one-time recovery of build 374 (clear the kept page and the staged update) ran at EVERY activation, i.e. with every build, because this file changes with every build:
@@ -90,6 +220,7 @@ self.addEventListener('fetch', function (e) {
   var forced = /[?&]b=\d/.test(r.url);
   var fin, finished = new Promise(function (res) { fin = res; });
   e.waitUntil(finished);
+  e.waitUntil(seedRun().catch(function () {}));   /* build 416: no copy kept yet? go on keeping it in pieces */
   e.respondWith(
     caches.open(CACHE).then(function (c) { return c.match('./index.html').then(function (cached) { return guard(c, cached); }); }).catch(function () { return null; }).then(function (cached) {
       if (cached && !forced) { fin(); return cached; }
@@ -112,6 +243,11 @@ self.addEventListener('message', function (e) {
   var d = e.data || {}, src = e.source;
   function say(m) { try { if (src) src.postMessage(m); } catch (x) {} }
   if (d.type === 'afia-ping') { say({ type: 'afia-pong', b: B }); return; }
+  if (d.type === 'afia-seed' || d.type === 'afia-build') {   /* build 416: the page asks the worker to go on keeping the copy of the page; the answer tells it when it is kept */
+    seedOpen();
+    e.waitUntil(seedRun().then(function (r) { if (r === 'have' || r === 'done') say({ type: 'afia-seed', have: true }); }).catch(function () {}));
+    return;
+  }
   if (d.type === 'afia-ok') {   /* build 390 · the new page works: the marker and the recovery copy are no longer needed */
     e.waitUntil(caches.open(CACHE).then(function (c) {
       return c.match(MARKK).then(function (mk) { return mk ? mk.json() : null; }).then(function (m) {
